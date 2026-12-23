@@ -18,11 +18,11 @@ jobs:
 
       - name: Build runner Docker image
         run: |
-          docker build --platform linux/amd64 -f runner/Dockerfile -t ghcr.io/garyriver/tour-of-rattle-runner:latest .
+          docker build --platform linux/amd64 -f runner/Dockerfile -t ghcr.io/garyriver/tour-of-rattle:latest .
 
       - name: E2E test live custom edits & sandbox security against container
         run: |
-          docker run -d --name rattle-runner-test -p 8787:8787 ghcr.io/garyriver/tour-of-rattle-runner:latest
+          docker run -d --name rattle-runner-test -p 8787:8787 ghcr.io/garyriver/tour-of-rattle:latest
           trap 'docker rm -f rattle-runner-test' EXIT
 
           for i in $(seq 1 20); do
@@ -97,6 +97,6 @@ jobs:
 
       - name: Push runner image to GHCR
         run: |
-          docker push ghcr.io/garyriver/tour-of-rattle-runner:latest
-          docker tag ghcr.io/garyriver/tour-of-rattle-runner:latest ghcr.io/garyriver/tour-of-rattle-runner:${{ github.sha }}
-          docker push ghcr.io/garyriver/tour-of-rattle-runner:${{ github.sha }}
+          docker push ghcr.io/garyriver/tour-of-rattle:latest
+          docker tag ghcr.io/garyriver/tour-of-rattle:latest ghcr.io/garyriver/tour-of-rattle:${{ github.sha }}
+          docker push ghcr.io/garyriver/tour-of-rattle:${{ github.sha }}

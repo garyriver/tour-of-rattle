@@ -22,7 +22,7 @@ Because Rattle's compiler targets `x86-64` Linux with AVX2, compiling arbitrary 
 - **One-Click Cloud (Free GitHub Codespaces)**: Click [**Open in GitHub Codespaces**](https://codespaces.new/garyriver/tour-of-rattle?quickstart=1) — starts a preconfigured `x86-64` Linux container with Rattle `3237c1496` and auto-connects the browser UI on port `8787`.
 - **One-Command Local Docker (`x86-64` Linux)**:
   ```bash
-  docker run --rm -p 8787:8787 ghcr.io/garyriver/tour-of-rattle-runner:latest
+  docker run --rm -p 8787:8787 ghcr.io/garyriver/tour-of-rattle:latest
   ```
   Then open `http://127.0.0.1:8787/tour-of-rattle/` (or keep [garyriver.github.io/tour-of-rattle](https://garyriver.github.io/tour-of-rattle/) open — it auto-discovers `http://127.0.0.1:8787`!).
 

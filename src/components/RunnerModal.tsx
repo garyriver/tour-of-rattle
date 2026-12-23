@@ -11,7 +11,7 @@ interface RunnerModalProps {
   onDisconnect: () => void;
 }
 
-const DOCKER_CMD = 'docker run --rm -p 8787:8787 ghcr.io/garyriver/tour-of-rattle-runner:latest';
+const DOCKER_CMD = 'docker run --rm -p 8787:8787 ghcr.io/garyriver/tour-of-rattle:latest';
 const CODESPACES_URL = 'https://codespaces.new/garyriver/tour-of-rattle?quickstart=1';
 
 export function RunnerModal({

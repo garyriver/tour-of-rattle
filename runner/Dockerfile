@@ -14,6 +14,10 @@ RUN pnpm install --no-frozen-lockfile && pnpm build
 
 FROM node:22-bookworm-slim AS runtime
 
+LABEL org.opencontainers.image.source="https://github.com/garyriver/tour-of-rattle"
+LABEL org.opencontainers.image.description="Interactive Tour of Rattle with live x86-64 Rattle 3237c1496 compiler & AnTT prover"
+LABEL org.opencontainers.image.licenses="Apache-2.0"
+
 RUN apt-get update && apt-get install -y --no-install-recommends \
     bash \
     binutils \

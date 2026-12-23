@@ -142,7 +142,7 @@ export function runWorkspace(lesson: TourLesson, currentFiles: LessonFile[]): Ru
       stdout: '',
       returnStatus: null,
       assembly: '',
-      rawLog: `# Custom edit in: ${changedFiles.join(', ')}\n# Option 1 (Browser): Click "Connect Runner" -> Launch in GitHub Codespaces\n# Option 2 (Docker):  docker run --rm -p 8787:8787 ghcr.io/garyriver/tour-of-rattle-runner:latest\n# Option 3 (CLI):     ${cliCommand}`,
+      rawLog: `# Custom edit in: ${changedFiles.join(', ')}\n# Option 1 (Browser): Click "Connect Runner" -> Launch in GitHub Codespaces\n# Option 2 (Docker):  docker run --rm -p 8787:8787 ghcr.io/garyriver/tour-of-rattle:latest\n# Option 3 (CLI):     ${cliCommand}`,
       verifiedByCi: false,
     },
     cliCommand,
