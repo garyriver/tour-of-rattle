@@ -1,17 +1,18 @@
 # syntax=docker/dockerfile:1
-FROM --platform=linux/amd64 node:22-bookworm-slim AS web-builder
+FROM node:22-bookworm-slim AS web-builder
 
 WORKDIR /app
 RUN npm install -g pnpm@12
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml tsconfig.json vite.config.ts index.html ./
 COPY public ./public
 COPY scripts ./scripts
+COPY runner ./runner
 COPY content ./content
 COPY src ./src
 COPY tests ./tests
 RUN pnpm install --no-frozen-lockfile && pnpm build
 
-FROM --platform=linux/amd64 node:22-bookworm-slim AS runtime
+FROM node:22-bookworm-slim AS runtime
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     bash \

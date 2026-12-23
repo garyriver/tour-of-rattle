@@ -18,7 +18,7 @@ jobs:
 
       - name: Build runner Docker image
         run: |
-          docker build -f runner/Dockerfile -t ghcr.io/garyriver/tour-of-rattle-runner:latest .
+          docker build --platform linux/amd64 -f runner/Dockerfile -t ghcr.io/garyriver/tour-of-rattle-runner:latest .
 
       - name: E2E test live custom edits & sandbox security against container
         run: |
