@@ -5,7 +5,7 @@
     "mode": "proved",
     "passed": true,
     "exitCode": 0,
-    "durationMs": 3400,
+    "durationMs": 4283,
     "verdict": {
       "status": "proved",
       "guarantee": "total, never_panics, NoIo, status ≡ 3",
@@ -18,9 +18,9 @@
     "diagnostics": [],
     "stdout": "",
     "returnStatus": 3,
-    "assembly": "",
-    "rawLog": "rattle verdict: proved (exit status 3)",
-    "verifiedByCi": false
+    "assembly": "0000000000003000 <for_invariants::main>:\n  mov    eax,0x3\n  ret\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3",
+    "rawLog": "/home/runner/.cache/rattleup/for_invariants-c9ae23eb3b722bc5/for_invariants.bin",
+    "verifiedByCi": true
   },
   "broken": {
     "variantId": "broken",
@@ -28,7 +28,7 @@
     "mode": "proved",
     "passed": false,
     "exitCode": 1,
-    "durationMs": 1950,
+    "durationMs": 1789,
     "verdict": {
       "status": "failed",
       "guarantee": "Invariant too weak to establish postcondition",
@@ -39,28 +39,30 @@
     },
     "openGoals": [
       {
-        "name": "count_zeros-returns-goal",
-        "location": "src/main.rt:5:5",
-        "context": [
-          "count ≤ length items.now",
-          "x-iterator ≡ []"
-        ],
-        "target": "count ≡ zeros items.now",
-        "hint": "Strengthen `loop-x` to relate `now.count + zeros now.x-iterator` to `zeros now.items.now`."
+        "name": "loop-x-preserved",
+        "location": "src/main.rt:8",
+        "context": [],
+        "target": "count_zeros.loop-x { this-call = this-call; args = args; items = args.items; count = if-x-eq0.count; x-iterator = borrow-next.new; count-initial = 0; x-iterator-initial = into_iter.result; target = target; }"
+      },
+      {
+        "name": "returns",
+        "location": "src/main.rt:13",
+        "context": [],
+        "target": "⟦result ≡ specs.zeros items.now⟧ where items = args.items, result = loop-x.count"
       }
     ],
     "diagnostics": [
       {
         "severity": "error",
-        "file": "proofs/Invariants.antt",
-        "line": 8,
-        "message": "open goal `count_zeros-returns`: `count ≤ length items.now` does not imply `count ≡ zeros items.now`"
+        "file": "src/main.rt",
+        "line": 4,
+        "message": "`count_zeros` has goals that its tactic doesn't prove"
       }
     ],
     "stdout": "",
     "returnStatus": null,
     "assembly": "",
-    "rawLog": "error: open goal count_zeros-returns",
-    "verifiedByCi": false
+    "rawLog": "error: `count_zeros` has goals that its tactic doesn't prove\n --> /tmp/rattle-tour-12-for-invariants-broken-pq3Ief/crate/src/main.rt:4:1\n  |\n4 | pub fn count_zeros(items: &[u8]) -> usize\n  | ^\n    given loop-x : count_zeros-loop-x → Type κ\n      -- count_zeros-loop-x is { this-call : ThisCall; args : { items : slice-RefSlice-Value ℕ; }; items : slice-RefSlice-Value ℕ; count : ℕ; count-initial : ℕ; x-iterator : slice-iter-Iter-Value ℕ; x-iterator-initial : slice-iter-Iter-Value ℕ; target : Target; }\n      this-call : ThisCall\n      args : { items : slice-RefSlice-Value ℕ; }\n      target : Target\n      target-width : address_space target ≡ 2 ^ usize_bits\n      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }\n      ranges : { items-length : (2 * (length args.items.now)) < (address_space target); items-items : EachItem ℕ (λ item. item < (2 ^ 8)) args.items.now; }\n      into_iter : { result : slice-iter-Iter-Value ℕ; ensures : { value : ⟦into_iter_gives self result⟧ where self = args.items, result = into_iter.result; }; }\n      loop-x : { count : ℕ; x-iterator : slice-iter-Iter-Value ℕ; is-finite : ((slice-iter-impl-Iterator-for-Iter-a-T-members ℕ).remaining.at_most loop-x.x-iterator) < endless; invariant : count_zeros.loop-x { this-call = this-call; args = args; items = args.items; count = loop-x.count; x-iterator = loop-x.x-iterator; count-initial = 0; x-iterator-initial = into_iter.result; target = target; }; }\n      ranges-loop-x : { count : loop-x.count < (address_space target); }\n      borrow-next : { new : slice-iter-Iter-Value ℕ; }\n      next : { result : option-Option-Value (RefValue ℕ); ensures : { value : ⟦next_gives self.old result self.new⟧ where self = { old = loop-x.x-iterator; new = borrow-next.new; }, result = next.result; }; range-variants : { Some : (this-field-0 : RefValue ℕ) → (next.result ≡ option-Option-make-Some (RefValue ℕ) this-field-0) → this-field-0.now < (2 ^ 8); }; }\n      in-Some : { field-0 : RefValue ℕ; is : next.result ≡ option-Option-make-Some (RefValue ℕ) in-Some.field-0; }\n      ranges-x : { x : in-Some.field-0.now < (2 ^ 8); }\n      if-x-eq0 : { is : in-Some.field-0.now ≡ 0; }\n      -- no longer known: if-x-eq0\n      if-x-eq0 : { count : ℕ; branch :\n      | inl way\n        if-x-eq0 : { is : in-Some.field-0.now ≡ 0; }\n        count : { result : ℕ; is : count.result ≡ loop-x.count + 1; range : count.result < (address_space target); }\n        count-is : if-x-eq0.count ≡ count.result\n      | inr way\n        if-x-eq0 : { is : ¬ (in-Some.field-0.now ≡ 0); }\n        count-is : if-x-eq0.count ≡ loop-x.count\n      }\n      ranges-if-x-eq0 : { count : if-x-eq0.count < (address_space target); }\n    goal loop-x-preserved, line 8 : count_zeros.loop-x { this-call = this-call; args = args; items = args.items; count = if-x-eq0.count; x-iterator = borrow-next.new; count-initial = 0; x-iterator-initial = into_iter.result; target = target; }\n      -- no longer known: in-Some, ranges-x, if-x-eq0, ranges-if-x-eq0\n      in-None : { is : next.result ≡ option-Option-make-None (RefValue ℕ); }\n      drop-x-iterator : ⟦dropped self⟧ where self = borrow-next.new\n    goal returns, line 13 : ⟦result ≡ specs.zeros items.now⟧ where items = args.items, result = loop-x.count\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.for_invariants.crate.needs use count_zeros-loop-x-preserved-goal\n      pub count_zeros-loop-x-preserved {𝓁} : count_zeros-loop-x-preserved-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      count_zeros-loop-x-preserved known = grind_qf\n\nfound 1 error",
+    "verifiedByCi": true
   }
 }

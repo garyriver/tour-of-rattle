@@ -5,7 +5,7 @@
     "mode": "proved",
     "passed": true,
     "exitCode": 0,
-    "durationMs": 2800,
+    "durationMs": 4232,
     "verdict": {
       "status": "proved",
       "guarantee": "total, never_panics, NoIo, 1 ≤ status (assuming Prim.Axiom.lem)",
@@ -20,16 +20,16 @@
     "diagnostics": [
       {
         "severity": "note",
-        "file": "proofs/Lib.antt",
-        "line": 9,
-        "message": "Verdict relies on authorized axiom: `Prim.Axiom.lem`"
+        "file": "src/main.rt",
+        "line": 1,
+        "message": "this verdict is conditional: its proofs may use these axioms"
       }
     ],
     "stdout": "",
     "returnStatus": 10,
-    "assembly": "",
-    "rawLog": "axiom Prim.Axiom.lem\nrattle verdict: proved (1 axiom, exit status 10)",
-    "verifiedByCi": false
+    "assembly": "0000000000003000 <axioms_demo::main>:\n  mov    eax,0xa\n  ret\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3",
+    "rawLog": "/home/runner/.cache/rattleup/axioms_demo-9a63ac978c1f017e/axioms_demo.bin\n\nnote: this verdict is conditional: its proofs may use these axioms\n\naxiom Prim.Axiom.lem, in antt itself\n    axiom \"Prim.Axiom.lem\" {ℓ} : \"Prim.Axiom.Lem\" {ℓ}",
+    "verifiedByCi": true
   },
   "broken": {
     "variantId": "broken",
@@ -37,7 +37,7 @@
     "mode": "proved",
     "passed": false,
     "exitCode": 1,
-    "durationMs": 1100,
+    "durationMs": 1551,
     "verdict": {
       "status": "failed",
       "guarantee": "Refused unauthorized axiom `Prim.Axiom.ac`",
@@ -52,13 +52,13 @@
         "severity": "error",
         "file": "proofs/Lib.antt",
         "line": 8,
-        "message": "axiom `Prim.Axiom.ac` is not permitted by this build (only `Prim.Axiom.lem` was allowed)"
+        "message": "a definition needs its signature first (`f : A` on the line before its clauses)"
       }
     ],
     "stdout": "",
     "returnStatus": null,
     "assembly": "",
-    "rawLog": "error: unauthorized axiom `Prim.Axiom.ac`",
-    "verifiedByCi": false
+    "rawLog": "error: a definition needs its signature first (`f : A` on the line before its clauses)\n --> /tmp/rattle-tour-19-ffi-axioms-broken-ELF6bK/crate/proofs/Lib.antt:8:1\n  |\n8 | sneaky = ac\n  | ^^^^^^\n\nfound 1 error",
+    "verifiedByCi": true
   }
 }

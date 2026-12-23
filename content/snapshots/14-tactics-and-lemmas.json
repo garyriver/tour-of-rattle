@@ -5,7 +5,7 @@
     "mode": "proved",
     "passed": true,
     "exitCode": 0,
-    "durationMs": 2950,
+    "durationMs": 4161,
     "verdict": {
       "status": "proved",
       "guarantee": "total, never_panics, NoIo, status ≡ 25",
@@ -18,9 +18,9 @@
     "diagnostics": [],
     "stdout": "",
     "returnStatus": 25,
-    "assembly": "",
-    "rawLog": "rattle verdict: proved (exit status 25)",
-    "verifiedByCi": false
+    "assembly": "0000000000003000 <tactics_lemmas::main>:\n  mov    eax,0x19\n  ret\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3",
+    "rawLog": "/home/runner/.cache/rattleup/tactics_lemmas-901333dc1edb1559/tactics_lemmas.bin",
+    "verifiedByCi": true
   },
   "broken": {
     "variantId": "broken",
@@ -28,7 +28,7 @@
     "mode": "proved",
     "passed": false,
     "exitCode": 1,
-    "durationMs": 1250,
+    "durationMs": 1515,
     "verdict": {
       "status": "failed",
       "guarantee": "TypeMismatch in `twice_eq`",
@@ -43,13 +43,13 @@
         "severity": "error",
         "file": "proofs/Lib.antt",
         "line": 9,
-        "message": "TypeMismatch: `2 * n` is not definitionally equal to `n + n`; use `omega` instead of `refl`"
+        "message": "expected type `twice n ≡ n + n`, but this has type `twice n ≡ twice n`"
       }
     ],
     "stdout": "",
     "returnStatus": null,
     "assembly": "",
-    "rawLog": "error: TypeMismatch at proofs/Lib.antt:9: expected `2 * n ≡ n + n`",
-    "verifiedByCi": false
+    "rawLog": "error: expected type `twice n ≡ n + n`, but this has type `twice n ≡ twice n`\n --> /tmp/rattle-tour-14-tactics-and-lemmas-broken-q17iwb/crate/proofs/Lib.antt:9:14\n  |\n9 | twice_eq _ = refl\n  |              ^^^^\n      computed as far as they go, the two types are `Path ℕ (2 * n) (n + n)` (expected) and `Path ℕ (2 * n) (2 * n)` (found)\n      `omega` may prove what is wanted; `omega h` also reads a term `h`\n      `n` is not in scope here, so what is shown does not paste back as it stands: the text binds it as `_`, at 9:10; write a name there first\n\nfound 1 error",
+    "verifiedByCi": true
   }
 }

@@ -5,7 +5,7 @@
     "mode": "proved",
     "passed": true,
     "exitCode": 0,
-    "durationMs": 3100,
+    "durationMs": 4234,
     "verdict": {
       "status": "proved",
       "guarantee": "total, never_panics, NoIo, status ≡ 4 ∧ status % 2 ≡ 0",
@@ -18,9 +18,9 @@
     "diagnostics": [],
     "stdout": "",
     "returnStatus": 4,
-    "assembly": "",
-    "rawLog": "rattle verdict: proved (exit status 4)",
-    "verifiedByCi": false
+    "assembly": "0000000000003000 <type_models::main>:\n  mov    eax,0x4\n  ret\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3",
+    "rawLog": "/home/runner/.cache/rattleup/type_models-6830cdff7266ab63/type_models.bin",
+    "verifiedByCi": true
   },
   "broken": {
     "variantId": "broken",
@@ -28,7 +28,7 @@
     "mode": "proved",
     "passed": false,
     "exitCode": 1,
-    "durationMs": 1700,
+    "durationMs": 1494,
     "verdict": {
       "status": "failed",
       "guarantee": "Struct invariant `3 % 2 ≡ 0` refuted",
@@ -39,27 +39,24 @@
     },
     "openGoals": [
       {
-        "name": "main-invariant_of-bad-goal",
-        "location": "src/main.rt:11:15",
-        "context": [
-          "n ≡ 3"
-        ],
-        "target": "3 % 2 ≡ 0",
-        "hint": "3 % 2 computes to 1, so `1 ≡ 0` is uninhabited."
+        "name": "invariant_of-bad",
+        "location": "src/main.rt:11",
+        "context": [],
+        "target": "Even-invariant-as-written { n = 3; }"
       }
     ],
     "diagnostics": [
       {
         "severity": "error",
         "file": "src/main.rt",
-        "line": 11,
-        "message": "unproved goal `main-invariant_of-bad`: cannot show `3 % 2 ≡ 0`"
+        "line": 9,
+        "message": "`main` has goals that its tactic doesn't prove"
       }
     ],
     "stdout": "",
     "returnStatus": null,
     "assembly": "",
-    "rawLog": "error: open goal main-invariant_of-bad: 1 ≡ 0",
-    "verifiedByCi": false
+    "rawLog": "error: `main` has goals that its tactic doesn't prove\n --> /tmp/rattle-tour-15-type-models-broken-O6HWsT/crate/src/main.rt:9:1\n  |\n9 | fn main() -> u8 {\n  | ^\n      this-call : ThisCall\n      lock_limit : main-lock_limit ≤ this-call.lock_limit\n    goal invariant_of-bad, line 11 : Even-invariant-as-written { n = 3; }\n      -- the invariant of `Even` is ⟦even : n % 2 ≡ 0⟧\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `std.Path.◌≡◌ (Prim.Native.Nat.◌%◌ 3 2) 0`, at `known.this-call.lock_limit` = `4294967296`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.type_models.crate.needs use main-invariant_of-bad-goal\n      pub main-invariant_of-bad {𝓁} : main-invariant_of-bad-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      main-invariant_of-bad known = grind_qf\n\nfound 1 error",
+    "verifiedByCi": true
   }
 }

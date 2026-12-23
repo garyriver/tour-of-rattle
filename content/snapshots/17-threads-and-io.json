@@ -5,7 +5,7 @@
     "mode": "proved",
     "passed": true,
     "exitCode": 0,
-    "durationMs": 3400,
+    "durationMs": 5326,
     "verdict": {
       "status": "proved",
       "guarantee": "Memory-safe and data-race-free concurrent execution",
@@ -18,9 +18,9 @@
     "diagnostics": [],
     "stdout": "parallel total = 200\n",
     "returnStatus": 0,
-    "assembly": "",
-    "rawLog": "rattle verdict: proved\nstdout: parallel total = 200",
-    "verifiedByCi": false
+    "assembly": "0000000000003000 <threads_io::main>:\n  lea    rax,[rsp-0x110]\n  \n  cmp    rax,r15\n  jl     14c70 <_overflow>\n  push   rbx\n  push   rbp\n  push   r12\n  push   r13\n  lea    rsp,[rsp-0xe8]\n  \n  lea    r13,[rip+0x10038fda]        # 1003c000 <threads_io::main.shortcut>\n  mov    rax,QWORD PTR [r13+0x0]\n  test   rax,rax\n  jne    303e <threads_io::main+0x3e>\n  lea    rdi,[rip+0x26a]        # 32a0 <threads_io::main+0x2a0>\n  mov    rsi,r13\n  call   152f0 <_table_0>\n  lea    rbx,[rip+0x1b0eb]        # 1e130 <std::io::shared_stream::OUTPUT>\n  lea    rdi,[rbx+0x434]\n  mov    esi,0x1\n  mov    DWORD PTR [rdi],esi\n  lea    rbp,[rip+0xfffffffffffff3b6]        # 2410 <_table_built_in-0x280>\n  mov    rdi,rbp\n  mov    esi,0x28\n  mov    edx,0x8\n  call   6370 <heap::alloc::impl-Allocator-for-Heap::allocate>\n  mov    r12,rdx",
+    "rawLog": "/home/runner/.cache/rattleup/threads_io-6af13d4aabd7a7ae/threads_io.bin",
+    "verifiedByCi": true
   },
   "broken": {
     "variantId": "broken",
@@ -28,7 +28,7 @@
     "mode": "proved",
     "passed": false,
     "exitCode": 1,
-    "durationMs": 700,
+    "durationMs": 33,
     "verdict": {
       "status": "failed",
       "guarantee": "Borrow checker rejected concurrent `&mut` closures",
@@ -43,13 +43,19 @@
         "severity": "error",
         "file": "src/main.rt",
         "line": 8,
-        "message": "cannot borrow `count` as mutable more than once at a time across concurrent closures"
+        "message": "this is mutably borrowed while it is already borrowed"
+      },
+      {
+        "severity": "note",
+        "file": "src/main.rt",
+        "line": 1,
+        "message": "the borrow is at /tmp/rattle-tour-17-threads-and-io-broken-b0gs6l/crate/src/main.rt:8:18"
       }
     ],
     "stdout": "",
     "returnStatus": null,
     "assembly": "",
-    "rawLog": "error: second mutable borrow of `count` in `thread::join`",
-    "verifiedByCi": false
+    "rawLog": "error: this is mutably borrowed while it is already borrowed\n --> /tmp/rattle-tour-17-threads-and-io-broken-b0gs6l/crate/src/main.rt:8:33\n  |\n8 |     thread::join(|| count += 1, || count += 1);\n  |                                 ^^^^^^^^^^^^^\nnote: the borrow is at /tmp/rattle-tour-17-threads-and-io-broken-b0gs6l/crate/src/main.rt:8:18\n  |\n8 |     thread::join(|| count += 1, || count += 1);\n  |                  ^^^^^^^^^^^^^\n\nfound 1 error",
+    "verifiedByCi": true
   }
 }

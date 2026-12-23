@@ -5,7 +5,7 @@
     "mode": "proved",
     "passed": true,
     "exitCode": 0,
-    "durationMs": 3900,
+    "durationMs": 4156,
     "verdict": {
       "status": "proved",
       "guarantee": "total, never_panics, NoIo, status ≡ 7 (unsafe MIR verified in separation logic)",
@@ -18,9 +18,9 @@
     "diagnostics": [],
     "stdout": "",
     "returnStatus": 7,
-    "assembly": "",
-    "rawLog": "rattle verdict: proved via main-by_hand (exit status 7)",
-    "verifiedByCi": false
+    "assembly": "0000000000003000 <verified_unsafe::main>:\n  mov    eax,0x7\n  ret\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3",
+    "rawLog": "/home/runner/.cache/rattleup/verified_unsafe-cc9e53bf69d94646/verified_unsafe.bin",
+    "verifiedByCi": true
   },
   "broken": {
     "variantId": "broken",
@@ -28,7 +28,7 @@
     "mode": "proved",
     "passed": false,
     "exitCode": 1,
-    "durationMs": 1950,
+    "durationMs": 1617,
     "verdict": {
       "status": "failed",
       "guarantee": "Separation-logic postcondition mismatch at `leaving`",
@@ -43,13 +43,13 @@
         "severity": "error",
         "file": "proofs/Lib.antt",
         "line": 49,
-        "message": "TypeMismatch in `leaving`: memory held `Value.int u8 (pos 9)`, expected `Value.int u8 (pos 7)`"
+        "message": "as printed, the two sides first differ where one has `exists` (left), at the start, and the other has `mean` (right)"
       }
     ],
     "stdout": "",
     "returnStatus": null,
     "assembly": "",
-    "rawLog": "error: TypeMismatch at proofs/Lib.antt:49: pos 9 != pos 7",
-    "verifiedByCi": false
+    "rawLog": "antt: stopped at a definition that it had to unfold, whose body this check was not handed: hand it the library that has the definition, or run the lower steps of the build again [said by antt's panic hook, once for each kind of limit; if nothing catches the limit, the process ends here with status 101]\nerror: as printed, the two sides first differ where one has `exists` (left), at the start, and the other has `mean` (right)\n  --> /tmp/rattle-tour-16-verified-unsafe-broken-gCKksP/crate/proofs/Lib.antt:49:22\n   |\n49 |           leaving [] refl (Written.plain_result G (Ty.int u8) _ (Value.int u8 (pos 7)) λ _. refl)\n   |                      ^^^^\n      `exists {0, ?ℓ2 ⊔ ?ℓ3} ⦃R = R⦄ {A = Model} (λ m. ◌∗◌ {?ℓ2 ⊔ ?ℓ3} ⦃R = R⦄ (own {?ℓ2 ⊔ ?ℓ3} ⦃R = R⦄ ⦃S = S⦄ (Scalar {?ℓ2 ⊔ ?ℓ3} (int u8)) m (RattleLanguage.Value.int u8 (pos 7))) (Written.clause {?ℓ2, ?ℓ2 ⊔ ?ℓ3} ⦃R = R⦄ ⦃N = RattleOwnership.Setting.the_notes {?ℓ2 ⊔ ?ℓ3} ⦃R = R⦄ ⦃S = S⦄⦄ (?0 this_target R S G B x uses\n        is_place m)))`\n      ≟ `mean {𝓁} ⦃R = R⦄ ⦃S = S⦄ ((goal_contract ⦃R = R⦄ ⦃S = S⦄ (main-contract ⦃this_target = this_target⦄) none B x).post g (RattleLanguage.Value.int u8 (from_bits u8 9)))`\n      does not hold (this comparison, made at this position, had to wait for a metavariable; it failed once that was solved, or when re-run at the end of the declaration; the two sides as the solver recorded them)\n      here `?0` is the `_` written at 49:63, `?ℓ2` is the level argument {κ} of `Written.plain_result` (introduced at 49:28), `?ℓ3` is the level argument {𝓁} of `Written.plain_result` (introduced at 49:28); `g` is not in scope here, so what is shown does not paste back as it stands: the text binds it as `_`, at 35:11; write a name there first\n      computed as far as it goes, the right one begins `exists₀ ⦃R = R⦄ {A = Lift {0, 𝓁} Model} (λ x5. ◌∗◌ {𝓁} ⦃R = R⦄ (holds ⦃R = R⦄ ⦃S = record {interface = S.interface; mark = S.mark; …`\n      (to paste this, add: from RattleAssertions.Assertion use exists₀, ◌∗◌; from RattleAssertions.Quantifiers use exists; from RattleGenerated.Prelude use Lift; from RattleLanguage.Syntax use int; from RattleLanguage.Value use from_bits; from RattleOwnership.Builtin use Scalar; from RattleOwnership.Meaning use mean, own; from RattleOwnership.Model use Model; from\n        RattleOwnership.Stored.Meaning {𝓁} use holds)\n\nfound 1 error",
+    "verifiedByCi": true
   }
 }

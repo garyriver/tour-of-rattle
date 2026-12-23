@@ -5,7 +5,7 @@
     "mode": "proved",
     "passed": true,
     "exitCode": 0,
-    "durationMs": 2950,
+    "durationMs": 4261,
     "verdict": {
       "status": "proved",
       "guarantee": "total, never_panics, NoIo, status ≡ 50",
@@ -18,9 +18,9 @@
     "diagnostics": [],
     "stdout": "",
     "returnStatus": 50,
-    "assembly": "",
-    "rawLog": "rattle verdict: proved (exit status 50)",
-    "verifiedByCi": false
+    "assembly": "0000000000003000 <types_enums::main>:\n  mov    eax,0x32\n  ret\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3",
+    "rawLog": "/home/runner/.cache/rattleup/types_enums-5026286a1f3f47aa/types_enums.bin",
+    "verifiedByCi": true
   },
   "broken": {
     "variantId": "broken",
@@ -28,7 +28,7 @@
     "mode": "proved",
     "passed": false,
     "exitCode": 1,
-    "durationMs": 1100,
+    "durationMs": 1580,
     "verdict": {
       "status": "failed",
       "guarantee": "Contract type error",
@@ -43,13 +43,13 @@
         "severity": "error",
         "file": "src/main.rt",
         "line": 5,
-        "message": "type mismatch in clause: expected proposition (`Type _`), found `Bool` (write `result ≡ true`)"
+        "message": "expected type `Type ?ℓ0`, but this has type `Bool` — here `?ℓ0` is a level that is written as a blank (introduced at a place that the front end knows)"
       }
     ],
     "stdout": "",
     "returnStatus": null,
     "assembly": "",
-    "rawLog": "error: TypeMismatch: expected Type, got Bool",
-    "verifiedByCi": false
+    "rawLog": "error: expected type `Type ?ℓ0`, but this has type `Bool` — here `?ℓ0` is a level that is written as a blank (introduced at a place that the front end knows)\n --> /tmp/rattle-tour-10-types-and-enums-broken-4NEREk/crate/src/main.rt:5:15\n  |\n5 |     ensures { result }\n  |               ^^^^^^\n\nfound 1 error",
+    "verifiedByCi": true
   }
 }

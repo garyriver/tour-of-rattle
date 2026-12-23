@@ -5,7 +5,7 @@
     "mode": "proved",
     "passed": true,
     "exitCode": 0,
-    "durationMs": 3200,
+    "durationMs": 6069,
     "verdict": {
       "status": "proved",
       "guarantee": "Memory-safe execution (unconfined I/O in Rust dialect)",
@@ -18,9 +18,9 @@
     "diagnostics": [],
     "stdout": "Rattle! -> rattle\nRust-like -> rustlike\nProved2026 -> proved\n",
     "returnStatus": 0,
-    "assembly": "",
-    "rawLog": "rattle bodies: ok\nrattle theorem: ok (0 open goals)\nrattle verdict: ok (0 axioms)",
-    "verifiedByCi": false
+    "assembly": "0000000000007000 <hello_dialect::main>:\n  push   rbx\n  push   rbp\n  push   r12\n  push   r13\n  lea    rsp,[rsp-0x138]\n  \n  lea    rax,[rip+0x1b04b]        # 22060 <std::io::shared_stream::OUTPUT>\n  lea    rdi,[rax+0x434]\n  mov    esi,0x1\n  mov    DWORD PTR [rdi],esi\n  lea    rcx,[rip+0xffffffffffffafd6]        # 2000 <_table_built_in-0x4680>\n  lea    rbx,[rip+0xffffffffffffafdf]        # 2010 <_table_built_in-0x4670>\n  lea    rbp,[rip+0xffffffffffffafe8]        # 2020 <_table_built_in-0x4660>\n  mov    QWORD PTR [rsp+0x10],rcx\n  mov    QWORD PTR [rsp+0x18],0x7\n  \n  xor    r11d,r11d\n  xor    r13d,r13d\n  mov    r12d,0x10\n  mov    edx,0x7\n  mov    QWORD PTR [rsp+0x128],rax\n  \n  movzx  eax,BYTE PTR [rcx]\n  cmp    eax,0x80\n  jb     73a3 <hello_dialect::main+0x3a3>\n  cmp    eax,0xe0\n  jb     70cc <hello_dialect::main+0xcc>",
+    "rawLog": "/home/runner/.cache/rattleup/hello_dialect-f06f120c41fabe2f/hello_dialect.bin",
+    "verifiedByCi": true
   },
   "broken": {
     "variantId": "broken",
@@ -28,13 +28,13 @@
     "mode": "proved",
     "passed": false,
     "exitCode": 1,
-    "durationMs": 950,
+    "durationMs": 1815,
     "verdict": {
       "status": "failed",
       "guarantee": "No verdict emitted",
       "total": false,
       "neverPanics": false,
-      "ioPolicy": "none",
+      "ioPolicy": "unconfined",
       "axioms": []
     },
     "openGoals": [],
@@ -43,13 +43,13 @@
         "severity": "error",
         "file": "src/main.rt",
         "line": 5,
-        "message": "unconfined call to formatting/stdout inside confined `main` (add `#![dialect(Rust)]` or `#[unconfined]`)"
+        "message": "the function around this uses `std::fmt::printing::output::impl-Arguments::begin`, which may do any IO"
       }
     ],
     "stdout": "",
     "returnStatus": null,
     "assembly": "",
-    "rawLog": "error: unconfined call in confined function `main`",
-    "verifiedByCi": false
+    "rawLog": "error: the function around this uses `std::fmt::printing::output::impl-Arguments::begin`, which may do any IO\n --> /tmp/rattle-tour-01-hello-dialect-broken-XVTY12/crate/src/main.rt:5:5\n  |\n5 |     println!(\"hello without dialect\");\n  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    mark the function `#[unconfined]`\n\nfound 1 error",
+    "verifiedByCi": true
   }
 }

@@ -5,7 +5,7 @@
     "mode": "proved",
     "passed": true,
     "exitCode": 0,
-    "durationMs": 3100,
+    "durationMs": 4171,
     "verdict": {
       "status": "proved",
       "guarantee": "total, never_panics, NoIo, status ≡ 150",
@@ -18,9 +18,9 @@
     "diagnostics": [],
     "stdout": "",
     "returnStatus": 150,
-    "assembly": "",
-    "rawLog": "rattle verdict: proved (exit status 150)",
-    "verifiedByCi": false
+    "assembly": "0000000000003000 <safe_ops::main>:\n  mov    eax,0x96\n  ret\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3",
+    "rawLog": "/home/runner/.cache/rattleup/safe_ops-1bba9c9e185f680c/safe_ops.bin",
+    "verifiedByCi": true
   },
   "broken": {
     "variantId": "broken",
@@ -28,7 +28,7 @@
     "mode": "proved",
     "passed": false,
     "exitCode": 1,
-    "durationMs": 1850,
+    "durationMs": 1486,
     "verdict": {
       "status": "failed",
       "guarantee": "Unproved overflow obligation",
@@ -39,30 +39,24 @@
     },
     "openGoals": [
       {
-        "name": "midpoint-overflow_add-goal",
-        "location": "src/main.rt:5:5",
-        "context": [
-          "a : ℕ",
-          "b : ℕ",
-          "a < 256",
-          "b < 256"
-        ],
-        "target": "a + b < 256",
-        "hint": "Counterexample: a = 200, b = 200 gives 400 ≥ 256. Widen to u16 or compute a / 2 + b / 2 + (a & b & 1)."
+        "name": "overflow_add-result",
+        "location": "src/main.rt:5",
+        "context": [],
+        "target": "(args.a + args.b) < (2 ^ 8)"
       }
     ],
     "diagnostics": [
       {
         "severity": "error",
         "file": "src/main.rt",
-        "line": 5,
-        "message": "unproved goal `midpoint-overflow_add`: cannot show `a + b < 256`"
+        "line": 3,
+        "message": "`midpoint` has goals that its tactic doesn't prove"
       }
     ],
     "stdout": "",
     "returnStatus": null,
     "assembly": "",
-    "rawLog": "error: open goal midpoint-overflow_add: a + b < 256",
-    "verifiedByCi": false
+    "rawLog": "error: `midpoint` has goals that its tactic doesn't prove\n --> /tmp/rattle-tour-03-operators-are-goals-broken-N2JjAF/crate/src/main.rt:3:1\n  |\n3 | fn midpoint(a: u8, b: u8) -> u8 {\n  | ^\n      this-call : ThisCall\n      args : { a : ℕ; b : ℕ; }\n      ranges : { a : args.a < (2 ^ 8); b : args.b < (2 ^ 8); }\n    goal overflow_add-result, line 5 : (args.a + args.b) < (2 ^ 8)\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌<◌ (Prim.Native.Nat.◌+◌ known.args.a known.args.b) (Prim.Native.Nat.◌^◌ 2 8)`, at `known.args.a` = `255`\n      -- `known.args.b` = `1`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.safe_ops.crate.needs use midpoint-overflow_add-result-goal\n      pub midpoint-overflow_add-result {𝓁} : midpoint-overflow_add-result-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      midpoint-overflow_add-result known = grind_qf\n\nfound 1 error",
+    "verifiedByCi": true
   }
 }

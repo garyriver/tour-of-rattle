@@ -5,7 +5,7 @@
     "mode": "proved",
     "passed": true,
     "exitCode": 0,
-    "durationMs": 3300,
+    "durationMs": 4261,
     "verdict": {
       "status": "proved",
       "guarantee": "total, never_panics, NoIo, status ≤ 255 (verified -O3 codegen)",
@@ -18,9 +18,9 @@
     "diagnostics": [],
     "stdout": "",
     "returnStatus": 140,
-    "assembly": "<verified_o3::dot4>:\n  movzx  eax, byte ptr [rdi]\n  movzx  ecx, byte ptr [rdx]\n  imul   rax, rcx\n  movzx  ecx, byte ptr [rdi + 1]\n  movzx  r8d, byte ptr [rdx + 1]\n  imul   rcx, r8\n  add    rax, rcx\n  movzx  ecx, byte ptr [rdi + 2]\n  movzx  r8d, byte ptr [rdx + 2]\n  imul   rcx, r8\n  add    rax, rcx\n  movzx  ecx, byte ptr [rdi + 3]\n  movzx  edx, byte ptr [rdx + 3]\n  imul   rcx, rdx\n  add    rax, rcx\n  ret",
-    "rawLog": "rattle verdict -O3: proved (exit status 140, 0 bounds checks emitted)",
-    "verifiedByCi": false
+    "assembly": "0000000000003000 <verified_o3::main>:\n  sub    rsp,0x18\n  cmp    rsp,r15\n  jl     32b0 <_overflow>\n  mov    DWORD PTR [rsp],0x5040302\n  mov    DWORD PTR [rsp+0x8],0xa0a0a0a\n  \n  lea    rdi,[rsp]\n  lea    rdx,[rsp+0x8]\n  mov    esi,0x4\n  mov    ecx,0x4\n  call   3050 <verified_o3::dot4>\n  mov    rcx,rax\n  cmp    rax,0x100\n  mov    eax,0xff\n  cmovb  rax,rcx\n  add    rsp,0x18\n  ret\n  int3\n  int3\n  int3\n  int3",
+    "rawLog": "/home/runner/.cache/rattleup/verified_o3-1991846a17c22f9c/verified_o3.bin",
+    "verifiedByCi": true
   },
   "broken": {
     "variantId": "broken",
@@ -28,7 +28,7 @@
     "mode": "proved",
     "passed": false,
     "exitCode": 1,
-    "durationMs": 1650,
+    "durationMs": 1717,
     "verdict": {
       "status": "failed",
       "guarantee": "Unproved slice index bounds in `dot4`",
@@ -39,28 +39,66 @@
     },
     "openGoals": [
       {
-        "name": "dot4-index-requires-goal",
-        "location": "src/main.rt:6:6",
-        "context": [
-          "a.now : List ℕ",
-          "b.now : List ℕ"
-        ],
-        "target": "0 < length a.now",
-        "hint": "Add `requires { (4 ≤ length a.now) × (4 ≤ length b.now) }` or check `a.len() >= 4`."
+        "name": "in_bounds-a",
+        "location": "src/main.rt:6",
+        "context": [],
+        "target": "0 < (length args.a.now)"
+      },
+      {
+        "name": "in_bounds-b",
+        "location": "src/main.rt:6",
+        "context": [],
+        "target": "0 < (length args.b.now)"
+      },
+      {
+        "name": "in_bounds-a-2",
+        "location": "src/main.rt:7",
+        "context": [],
+        "target": "1 < (length args.a.now)"
+      },
+      {
+        "name": "in_bounds-b-2",
+        "location": "src/main.rt:7",
+        "context": [],
+        "target": "1 < (length args.b.now)"
+      },
+      {
+        "name": "in_bounds-a-3",
+        "location": "src/main.rt:8",
+        "context": [],
+        "target": "2 < (length args.a.now)"
+      },
+      {
+        "name": "in_bounds-b-3",
+        "location": "src/main.rt:8",
+        "context": [],
+        "target": "2 < (length args.b.now)"
+      },
+      {
+        "name": "in_bounds-a-4",
+        "location": "src/main.rt:9",
+        "context": [],
+        "target": "3 < (length args.a.now)"
+      },
+      {
+        "name": "in_bounds-b-4",
+        "location": "src/main.rt:9",
+        "context": [],
+        "target": "3 < (length args.b.now)"
       }
     ],
     "diagnostics": [
       {
         "severity": "error",
         "file": "src/main.rt",
-        "line": 6,
-        "message": "unproved goal `dot4-index-requires`: cannot prove `0 < length a.now`"
+        "line": 4,
+        "message": "`dot4` has goals that its tactic doesn't prove"
       }
     ],
     "stdout": "",
     "returnStatus": null,
     "assembly": "",
-    "rawLog": "error: open goal dot4-index-requires",
-    "verifiedByCi": false
+    "rawLog": "error: `dot4` has goals that its tactic doesn't prove\n --> /tmp/rattle-tour-18-verified-o3-broken-undQfS/crate/src/main.rt:4:1\n  |\n4 | pub fn dot4(a: &[u8], b: &[u8]) -> u64 {\n  | ^\n      this-call : ThisCall\n      args : { a : slice-RefSlice-Value ℕ; b : slice-RefSlice-Value ℕ; }\n      target : Target\n      target-width : address_space target ≡ 2 ^ usize_bits\n      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }\n      ranges : { a-length : (2 * (length args.a.now)) < (address_space target); a-items : EachItem ℕ (λ item. item < (2 ^ 8)) args.a.now; b-length : (2 * (length args.b.now)) < (address_space target); b-items : EachItem ℕ (λ item. item < (2 ^ 8)) args.b.now; }\n    goal in_bounds-a, line 6 : 0 < (length args.a.now)\n      element-a : { value : ℕ; is : get_elem? args.a.now 0 ≡ Some element-a.value; }\n      ranges-a : { value : element-a.value < (2 ^ 8); }\n    goal in_bounds-b, line 6 : 0 < (length args.b.now)\n      element-b : { value : ℕ; is : get_elem? args.b.now 0 ≡ Some element-b.value; }\n      ranges-b : { value : element-b.value < (2 ^ 8); }\n    goal in_bounds-a-2, line 7 : 1 < (length args.a.now)\n      element-a-2 : { value : ℕ; is : get_elem? args.a.now 1 ≡ Some element-a-2.value; }\n      ranges-a-2 : { value : element-a-2.value < (2 ^ 8); }\n    goal in_bounds-b-2, line 7 : 1 < (length args.b.now)\n      element-b-2 : { value : ℕ; is : get_elem? args.b.now 1 ≡ Some element-b-2.value; }\n      ranges-b-2 : { value : element-b-2.value < (2 ^ 8); }\n    goal in_bounds-a-3, line 8 : 2 < (length args.a.now)\n      element-a-3 : { value : ℕ; is : get_elem? args.a.now 2 ≡ Some element-a-3.value; }\n      ranges-a-3 : { value : element-a-3.value < (2 ^ 8); }\n    goal in_bounds-b-3, line 8 : 2 < (length args.b.now)\n      element-b-3 : { value : ℕ; is : get_elem? args.b.now 2 ≡ Some element-b-3.value; }\n      ranges-b-3 : { value : element-b-3.value < (2 ^ 8); }\n    goal in_bounds-a-4, line 9 : 3 < (length args.a.now)\n      element-a-4 : { value : ℕ; is : get_elem? args.a.now 3 ≡ Some element-a-4.value; }\n      ranges-a-4 : { value : element-a-4.value < (2 ^ 8); }\n    goal in_bounds-b-4, line 9 : 3 < (length args.b.now)\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.verified_o3.crate.needs use dot4-in_bounds-a-goal\n      pub dot4-in_bounds-a {𝓁} : dot4-in_bounds-a-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      dot4-in_bounds-a known = grind_qf\n\nfound 1 error",
+    "verifiedByCi": true
   }
 }

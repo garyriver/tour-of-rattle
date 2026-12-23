@@ -5,7 +5,7 @@
     "mode": "proved",
     "passed": true,
     "exitCode": 0,
-    "durationMs": 2700,
+    "durationMs": 4083,
     "verdict": {
       "status": "proved",
       "guarantee": "total, never_panics, NoIo, status ≡ 30",
@@ -18,9 +18,9 @@
     "diagnostics": [],
     "stdout": "",
     "returnStatus": 30,
-    "assembly": "",
-    "rawLog": "rattle verdict: proved (exit status 30)",
-    "verifiedByCi": false
+    "assembly": "0000000000003000 <weak_contracts::main>:\n  mov    eax,0x1e\n  ret\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3",
+    "rawLog": "/home/runner/.cache/rattleup/weak_contracts-ea144b0d372ce9fb/weak_contracts.bin",
+    "verifiedByCi": true
   },
   "weak": {
     "variantId": "weak",
@@ -28,7 +28,7 @@
     "mode": "proved",
     "passed": true,
     "exitCode": 0,
-    "durationMs": 2650,
+    "durationMs": 4103,
     "verdict": {
       "status": "proved",
       "guarantee": "total, never_panics, NoIo, status ≤ 100 (WARNING: under-specified!)",
@@ -48,9 +48,9 @@
     ],
     "stdout": "",
     "returnStatus": 0,
-    "assembly": "",
-    "rawLog": "rattle verdict: proved (exit status 0 — weak contract allowed 0 change!)",
-    "verifiedByCi": false
+    "assembly": "0000000000003000 <weak_contracts::main>:\n  xor    eax,eax\n  ret\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3",
+    "rawLog": "/home/runner/.cache/rattleup/weak_contracts-f99daf24749fbec8/weak_contracts.bin",
+    "verifiedByCi": true
   },
   "broken": {
     "variantId": "broken",
@@ -58,7 +58,7 @@
     "mode": "proved",
     "passed": false,
     "exitCode": 1,
-    "durationMs": 1650,
+    "durationMs": 1494,
     "verdict": {
       "status": "failed",
       "guarantee": "Postcondition `0 ≡ paid - price` refuted",
@@ -69,29 +69,24 @@
     },
     "openGoals": [
       {
-        "name": "change_due-returns-goal",
-        "location": "src/main.rt:5:5",
-        "context": [
-          "paid : ℕ",
-          "price : ℕ",
-          "price ≤ paid"
-        ],
-        "target": "0 ≡ paid - price",
-        "hint": "Counterexample: paid = 100, price = 70 requires 0 ≡ 30."
+        "name": "returns",
+        "location": "src/main.rt:8",
+        "context": [],
+        "target": "⟦result ≡ paid - price⟧ where paid = args.paid, price = args.price, result = 0"
       }
     ],
     "diagnostics": [
       {
         "severity": "error",
         "file": "src/main.rt",
-        "line": 5,
-        "message": "unproved goal `change_due-returns`: cannot prove `0 ≡ paid - price`"
+        "line": 3,
+        "message": "`change_due` has goals that its tactic doesn't prove"
       }
     ],
     "stdout": "",
     "returnStatus": null,
     "assembly": "",
-    "rawLog": "error: open goal change_due-returns: 0 ≡ paid - price",
-    "verifiedByCi": false
+    "rawLog": "error: `change_due` has goals that its tactic doesn't prove\n --> /tmp/rattle-tour-07-weak-contracts-broken-tzhhca/crate/src/main.rt:3:1\n  |\n3 | pub fn change_due(paid: u32, price: u32) -> u32\n  | ^\n      this-call : ThisCall\n      args : { paid : ℕ; price : ℕ; }\n      requires : ⟦price ≤ paid⟧ where paid = args.paid, price = args.price\n      ranges : { paid : args.paid < (2 ^ 32); price : args.price < (2 ^ 32); }\n    goal returns, line 8 : ⟦result ≡ paid - price⟧ where paid = args.paid, price = args.price, result = 0\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.weak_contracts.contracts.change_due-ensures-as-written {𝓁} record {} known.this-call known.args.paid known.args.price 0`\n      -- at `Prim.Native.Nat.◌-◌ known.args.paid known.args.price` = `1`, `known.args.paid` = `1`, `known.args.price` = `0`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.weak_contracts.crate.needs use change_due-returns-goal\n      pub change_due-returns {𝓁} : change_due-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      change_due-returns known = grind_qf\n\nfound 1 error",
+    "verifiedByCi": true
   }
 }

@@ -5,7 +5,7 @@
     "mode": "proved",
     "passed": true,
     "exitCode": 0,
-    "durationMs": 3050,
+    "durationMs": 4168,
     "verdict": {
       "status": "proved",
       "guarantee": "total, never_panics, NoIo, status ≡ 6 (0 axioms)",
@@ -18,9 +18,9 @@
     "diagnostics": [],
     "stdout": "",
     "returnStatus": 6,
-    "assembly": "",
-    "rawLog": "rattle verdict: proved (0 axioms, exit status 6)",
-    "verifiedByCi": false
+    "assembly": "0000000000003000 <threat_model::main>:\n  mov    eax,0x6\n  ret\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3",
+    "rawLog": "/home/runner/.cache/rattleup/threat_model-c0d4c6a0aadf9352/threat_model.bin",
+    "verifiedByCi": true
   },
   "broken": {
     "variantId": "broken",
@@ -28,7 +28,7 @@
     "mode": "proved",
     "passed": false,
     "exitCode": 1,
-    "durationMs": 900,
+    "durationMs": 1621,
     "verdict": {
       "status": "failed",
       "guarantee": "Confined `main` cannot call `#[unconfined]` callee",
@@ -43,13 +43,13 @@
         "severity": "error",
         "file": "src/main.rt",
         "line": 12,
-        "message": "confined function `main` cannot call `#[unconfined]` function `backdoor_effect`"
+        "message": "the function around this uses `threat_model::backdoor_effect`, which may do any IO"
       }
     ],
     "stdout": "",
     "returnStatus": null,
     "assembly": "",
-    "rawLog": "error: unconfined call `backdoor_effect` inside total `main`",
-    "verifiedByCi": false
+    "rawLog": "error: the function around this uses `threat_model::backdoor_effect`, which may do any IO\n  --> /tmp/rattle-tour-20-threat-model-broken-k7FIBv/crate/src/main.rt:12:5\n   |\n12 |     backdoor_effect()\n   |     ^^^^^^^^^^^^^^^^^\n    mark the function `#[unconfined]`\n\nfound 1 error",
+    "verifiedByCi": true
   }
 }

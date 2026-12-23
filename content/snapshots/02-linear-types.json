@@ -5,7 +5,7 @@
     "mode": "proved",
     "passed": true,
     "exitCode": 0,
-    "durationMs": 2800,
+    "durationMs": 4184,
     "verdict": {
       "status": "proved",
       "guarantee": "total, never_panics, NoIo, status ≡ 12",
@@ -18,9 +18,9 @@
     "diagnostics": [],
     "stdout": "",
     "returnStatus": 12,
-    "assembly": "",
-    "rawLog": "rattle verdict: proved (exit status 12)",
-    "verifiedByCi": false
+    "assembly": "0000000000003000 <linear_types::main>:\n  mov    eax,0xc\n  ret\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3",
+    "rawLog": "/home/runner/.cache/rattleup/linear_types-314693139d200a3b/linear_types.bin",
+    "verifiedByCi": true
   },
   "broken": {
     "variantId": "broken",
@@ -28,7 +28,7 @@
     "mode": "proved",
     "passed": false,
     "exitCode": 1,
-    "durationMs": 640,
+    "durationMs": 35,
     "verdict": {
       "status": "failed",
       "guarantee": "No verdict emitted",
@@ -42,14 +42,20 @@
       {
         "severity": "error",
         "file": "src/main.rt",
-        "line": 8,
-        "message": "value of linear type `Ticket` cannot be dropped; consume all fields or add `#[derive(Drop)]`"
+        "line": 9,
+        "message": "a value that can't be dropped is lost here; pass it on, or give its type `Drop` by a derive or a bound"
+      },
+      {
+        "severity": "note",
+        "file": "src/main.rt",
+        "line": 1,
+        "message": "the value is at /tmp/rattle-tour-02-linear-types-broken-L8B17c/crate/src/main.rt:8:9"
       }
     ],
     "stdout": "",
     "returnStatus": null,
     "assembly": "",
-    "rawLog": "error: `Ticket` does not implement `Drop`",
-    "verifiedByCi": false
+    "rawLog": "error: a value that can't be dropped is lost here; pass it on, or give its type `Drop` by a derive or a bound\n --> /tmp/rattle-tour-02-linear-types-broken-L8B17c/crate/src/main.rt:9:5\n  |\n9 |     0\n  |     ^\nnote: the value is at /tmp/rattle-tour-02-linear-types-broken-L8B17c/crate/src/main.rt:8:9\n  |\n8 |     let _unused = Ticket { seat: 9 };\n  |         ^^^^^^^\n\nfound 1 error",
+    "verifiedByCi": true
   }
 }

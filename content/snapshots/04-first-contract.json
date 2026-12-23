@@ -5,7 +5,7 @@
     "mode": "proved",
     "passed": true,
     "exitCode": 0,
-    "durationMs": 2900,
+    "durationMs": 4209,
     "verdict": {
       "status": "proved",
       "guarantee": "total, never_panics, NoIo, status ≡ 42",
@@ -18,9 +18,9 @@
     "diagnostics": [],
     "stdout": "",
     "returnStatus": 42,
-    "assembly": "",
-    "rawLog": "rattle verdict: proved (exit status 42)",
-    "verifiedByCi": false
+    "assembly": "0000000000003000 <first_contract::main>:\n  mov    eax,0x2a\n  ret\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3",
+    "rawLog": "/home/runner/.cache/rattleup/first_contract-50c994dc66de662a/first_contract.bin",
+    "verifiedByCi": true
   },
   "broken": {
     "variantId": "broken",
@@ -28,7 +28,7 @@
     "mode": "proved",
     "passed": false,
     "exitCode": 1,
-    "durationMs": 1700,
+    "durationMs": 1680,
     "verdict": {
       "status": "failed",
       "guarantee": "Proof rejected in `max`",
@@ -55,13 +55,13 @@
         "severity": "error",
         "file": "proofs/Lib.antt",
         "line": 10,
-        "message": "grind_qf failed to prove `x ≡ cond (ltb x y) y x` in branch `inl`"
+        "message": "change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow."
       }
     ],
     "stdout": "",
     "returnStatus": null,
     "assembly": "",
-    "rawLog": "error: grind_qf could not close max-returns",
-    "verifiedByCi": false
+    "rawLog": "error: change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n  --> /tmp/rattle-tour-04-first-contract-broken-Gn3F74/crate/proofs/Lib.antt:10:59\n   |\n10 |   returns = λ known. elim known.if-x-y.branch [ inl way ↦ grind_qf | inr way ↦ grind_qf ];\n   |                                                           ^^^^^^^^\n      The hypotheses hold, and the goal fails, where it asks for `max-ensures-as-written {𝓁} record {} known.this-call known.args.x known.args.y known.if-x-y.value`\n      at `larger known.args.x known.args.y` = `2`, `known.if-x-y.value` = `0`, `known.args.y` = `2`, `compare (suc known.args.x) known.args.y` = `lt`, `ltb known.args.x known.args.y` = `true`, `known.args.x` = `0`\n      (to paste this, add: from Prim.Native.Nat use compare, lt, suc; from Rattle.first_contract.contracts use max-ensures-as-written; from Rattle.first_contract.specs use larger; from RattleGenerated.Prelude use ltb, true)\n\nfound 1 error",
+    "verifiedByCi": true
   }
 }

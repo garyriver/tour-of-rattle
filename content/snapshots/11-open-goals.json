@@ -5,7 +5,7 @@
     "mode": "proved",
     "passed": true,
     "exitCode": 0,
-    "durationMs": 2800,
+    "durationMs": 4236,
     "verdict": {
       "status": "proved",
       "guarantee": "total, never_panics, NoIo, status ≡ 199",
@@ -18,9 +18,9 @@
     "diagnostics": [],
     "stdout": "",
     "returnStatus": 199,
-    "assembly": "",
-    "rawLog": "rattle verdict: proved (exit status 199)",
-    "verifiedByCi": false
+    "assembly": "0000000000003000 <open_goals::main>:\n  mov    eax,0xc7\n  ret\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3",
+    "rawLog": "/home/runner/.cache/rattleup/open_goals-a600999367d579a8/open_goals.bin",
+    "verifiedByCi": true
   },
   "broken": {
     "variantId": "broken",
@@ -28,7 +28,7 @@
     "mode": "proved",
     "passed": false,
     "exitCode": 1,
-    "durationMs": 1500,
+    "durationMs": 1693,
     "verdict": {
       "status": "failed",
       "guarantee": "Unsolved hole `?` in `proofs/Lib.antt`",
@@ -56,13 +56,13 @@
         "severity": "error",
         "file": "proofs/Lib.antt",
         "line": 8,
-        "message": "unsolved hole `?`: goal `left + right < 256`"
+        "message": "this hole needs `half_sum-claim-0 {𝓁} known.args known.args.a known.args.b (known.args.a / 2) (known.args.b / 2)  (unfolded: suc (known.args.a / 2 + known.args.b / 2) ≤ 256)`"
       }
     ],
     "stdout": "",
     "returnStatus": null,
     "assembly": "",
-    "rawLog": "goal ?0 at proofs/Lib.antt:8:24: ⊢ left + right < 256",
-    "verifiedByCi": false
+    "rawLog": "error: this hole needs `half_sum-claim-0 {𝓁} known.args known.args.a known.args.b (known.args.a / 2) (known.args.b / 2)  (unfolded: suc (known.args.a / 2 + known.args.b / 2) ≤ 256)`\n --> /tmp/rattle-tour-11-open-goals-broken-PymjHk/crate/proofs/Lib.antt:8:24\n  |\n8 | half_sum-prove known = ?\n  |                        ^\n    this_target : ThisTarget\n    known : half_sum-known-0 {𝓁}\n\nfound 1 error",
+    "verifiedByCi": true
   }
 }

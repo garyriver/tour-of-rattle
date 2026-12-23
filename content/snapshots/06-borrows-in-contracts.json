@@ -5,7 +5,7 @@
     "mode": "proved",
     "passed": true,
     "exitCode": 0,
-    "durationMs": 2850,
+    "durationMs": 4108,
     "verdict": {
       "status": "proved",
       "guarantee": "total, never_panics, NoIo, status ≡ 80",
@@ -18,9 +18,9 @@
     "diagnostics": [],
     "stdout": "",
     "returnStatus": 80,
-    "assembly": "",
-    "rawLog": "rattle verdict: proved (exit status 80)",
-    "verifiedByCi": false
+    "assembly": "/tmp/rattle-tour-06-borrows-in-contracts-verified-ezHxdo/program.bin:     file format elf64-x86-64\n\n\nDisassembly of section .text:",
+    "rawLog": "/home/runner/.cache/rattleup/borrows-514272e0b22e0280/borrows.bin",
+    "verifiedByCi": true
   },
   "broken": {
     "variantId": "broken",
@@ -28,7 +28,7 @@
     "mode": "proved",
     "passed": false,
     "exitCode": 1,
-    "durationMs": 1750,
+    "durationMs": 1501,
     "verdict": {
       "status": "failed",
       "guarantee": "Postcondition violated in `transfer`",
@@ -39,28 +39,24 @@
     },
     "openGoals": [
       {
-        "name": "transfer-returns-goal",
-        "location": "src/main.rt:5:5",
-        "context": [
-          "from_acct.new ≡ from_acct.old - amount",
-          "to_acct.new ≡ to_acct.old"
-        ],
-        "target": "to_acct.old ≡ to_acct.old + amount",
-        "hint": "Fails whenever amount > 0 because to_acct was never incremented."
+        "name": "returns",
+        "location": "src/main.rt:12",
+        "context": [],
+        "target": "⟦(from_acct.new ≡ from_acct.old - amount) × (to_acct.new ≡ to_acct.old + amount)⟧ where from_acct = args.from_acct, to_acct = args.to_acct, amount = args.amount"
       }
     ],
     "diagnostics": [
       {
         "severity": "error",
         "file": "src/main.rt",
-        "line": 5,
-        "message": "unproved goal `transfer-returns`: cannot show `to_acct.new ≡ to_acct.old + amount`"
+        "line": 3,
+        "message": "`transfer` has goals that its tactic doesn't prove"
       }
     ],
     "stdout": "",
     "returnStatus": null,
     "assembly": "",
-    "rawLog": "error: open goal transfer-returns",
-    "verifiedByCi": false
+    "rawLog": "error: `transfer` has goals that its tactic doesn't prove\n --> /tmp/rattle-tour-06-borrows-in-contracts-broken-8CoCIN/crate/src/main.rt:3:1\n  |\n3 | pub fn transfer(from_acct: &mut u64, to_acct: &mut u64, amount: u64)\n  | ^\n      this-call : ThisCall\n      args : { from_acct : MutValue ℕ; to_acct : MutValue ℕ; amount : ℕ; }\n      requires : ⟦(amount ≤ from_acct.old) × (to_acct.old + amount < 1_000_000)⟧ where from_acct = args.from_acct, to_acct = args.to_acct, amount = args.amount\n      ranges : { from_acct : args.from_acct.old < (2 ^ 64); to_acct : args.to_acct.old < (2 ^ 64); amount : args.amount < (2 ^ 64); }\n      end-to_acct : args.to_acct.new ≡ args.to_acct.old\n      end-from_acct : args.from_acct.new ≡ args.from_acct.old - args.amount\n    goal returns, line 12 : ⟦(from_acct.new ≡ from_acct.old - amount) × (to_acct.new ≡ to_acct.old + amount)⟧ where from_acct = args.from_acct, to_acct = args.to_acct, amount = args.amount\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `std.Path.◌≡◌ known.args.to_acct.new (Prim.Native.Nat.◌+◌ known.args.to_acct.old known.args.amount)`, at `known.args.to_acct.new`\n      -- = `0`, `known.args.to_acct.old` = `0`, `known.args.amount` = `1`, `known.args.from_acct.old` = `1`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.borrows.crate.needs use transfer-returns-goal\n      pub transfer-returns {𝓁} : transfer-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      transfer-returns known = grind_qf\n\nfound 1 error",
+    "verifiedByCi": true
   }
 }

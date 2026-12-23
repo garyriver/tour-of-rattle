@@ -5,7 +5,7 @@
     "mode": "proved",
     "passed": true,
     "exitCode": 0,
-    "durationMs": 3600,
+    "durationMs": 4487,
     "verdict": {
       "status": "proved",
       "guarantee": "total, never_panics, NoIo, status ≡ 2",
@@ -18,9 +18,9 @@
     "diagnostics": [],
     "stdout": "",
     "returnStatus": 2,
-    "assembly": "",
-    "rawLog": "rattle verdict: proved (exit status 2)",
-    "verifiedByCi": false
+    "assembly": "0000000000003000 <sift::main>:\n  sub    rsp,0x38\n  lea    rdi,[rsp+0x20]\n  mov    esi,0x10\n  xor    edx,edx\n  mov    ecx,0x4\n  mov    r8d,0x4\n  mov    r9d,0x4\n  cmp    rsp,r15\n  jl     d8f0 <_overflow>\n  call   30f0 <alloc::vec::buffer::resize_or_abort#860bcf57ce3e7fa5>\n  mov    rdx,rax\n  movabs rax,0x200000001\n  \n  mov    QWORD PTR [rdx],rax\n  mov    rax,r14\n  lea    rcx,[rip+0x10032fb7]        # 10036000 <heap::HEAP>\n  mov    rdi,QWORD PTR [rax+rcx*1]\n  test   rdi,rdi\n  je     30a1 <sift::main+0xa1>\n  mov    rcx,rdx\n  and    rcx,0xffffffffffe00000\n  andn   rsi,rcx,rdx\n  mov    rax,QWORD PTR [rcx+0x18]\n  shrx   rsi,rsi,rax\n  shl    rsi,0x7\n  mov    rax,QWORD PTR [rcx+rsi*1+0xc0]",
+    "rawLog": "/home/runner/.cache/rattleup/sift-783c4bb220213425/sift.bin",
+    "verifiedByCi": true
   },
   "broken": {
     "variantId": "broken",
@@ -28,7 +28,7 @@
     "mode": "proved",
     "passed": false,
     "exitCode": 1,
-    "durationMs": 2100,
+    "durationMs": 2825,
     "verdict": {
       "status": "failed",
       "guarantee": "Loop invariant not preserved on `x == limit`",
@@ -39,28 +39,24 @@
     },
     "openGoals": [
       {
-        "name": "small-loop-x-preserved-goal",
-        "location": "src/main.rt:10:9",
-        "context": [
-          "x ≤ limit",
-          "x-iterator ≡ x ∷ rest"
-        ],
-        "target": "(kept ++ [ x ]) ++ below limit rest ≡ kept ++ cond (ltb x limit) [ x ] [] ++ below limit rest",
-        "hint": "When x ≡ limit, `x <= limit` pushes `x`, whereas `cond (ltb limit limit) [x] []` evaluates to `[]`."
+        "name": "loop-x-preserved",
+        "location": "src/main.rt:8",
+        "context": [],
+        "target": "small.loop-x { this-call = this-call; args = args; items = args.items; limit = args.limit; kept = if-x-limit.kept; x-iterator = borrow-next.new; kept-initial = new-kept.result; x-iterator-initial = into_iter.result; target = target; }"
       }
     ],
     "diagnostics": [
       {
         "severity": "error",
         "file": "src/main.rt",
-        "line": 10,
-        "message": "unproved goal `small-loop-x-preserved`: boundary mismatch when `x ≡ limit`"
+        "line": 4,
+        "message": "`small` has goals that its tactic doesn't prove"
       }
     ],
     "stdout": "",
     "returnStatus": null,
     "assembly": "",
-    "rawLog": "error: open goal small-loop-x-preserved",
-    "verifiedByCi": false
+    "rawLog": "error: `small` has goals that its tactic doesn't prove\n --> /tmp/rattle-tour-09-recursive-specs-broken-oBbXG0/crate/src/main.rt:4:1\n  |\n4 | pub fn small(items: &[u32], limit: u32) -> Vec<u32>\n  | ^\n    given loop-x : small-loop-x → Type κ\n      -- small-loop-x is { this-call : ThisCall; args : { items : slice-RefSlice-Value ℕ; limit : ℕ; }; items : slice-RefSlice-Value ℕ; limit : ℕ; kept : vec-Vec-Value ℕ alloc-Global-Value; kept-initial : vec-Vec-Value ℕ alloc-Global-Value; x-iterator : slice-iter-Iter-Value ℕ; x-iterator-initial : slice-iter-Iter-Value ℕ; target : Target; }\n      this-call : ThisCall\n      args : { items : slice-RefSlice-Value ℕ; limit : ℕ; }\n      target : Target\n      target-width : address_space target ≡ 2 ^ usize_bits\n      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }\n      ranges : { items-length : (2 * (length args.items.now)) < (address_space target); items-items : EachItem ℕ (λ item. item < (2 ^ 32)) args.items.now; limit : args.limit < (2 ^ 32); }\n      new-kept : { result : vec-Vec-Value ℕ alloc-Global-Value; ensures : { value : ⟦result ≡ []⟧ where result = new-kept.result; }; range-facts : vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (2 ^ 32)) (λ item. NoFact) new-kept.result; }\n      into_iter : { result : slice-iter-Iter-Value ℕ; ensures : { value : ⟦into_iter_gives self result⟧ where self = args.items, result = into_iter.result; }; }\n      loop-x : { kept : vec-Vec-Value ℕ alloc-Global-Value; x-iterator : slice-iter-Iter-Value ℕ; is-finite : ((slice-iter-impl-Iterator-for-Iter-a-T-members ℕ).remaining.at_most loop-x.x-iterator) < endless; invariant : small.loop-x { this-call = this-call; args = args; items = args.items; limit = args.limit; kept = loop-x.kept; x-iterator = loop-x.x-iterator; kept-initial = new-kept.result; x-iterator-initial = into_iter.result; target = target; }; }\n      ranges-loop-x : { kept-facts : vec-Vec-facts ℕ alloc-Global-Value target (λ item. item < (2 ^ 32)) (λ item. NoFact) loop-x.kept; }\n      borrow-next : { new : slice-iter-Iter-Value ℕ; }\n      next : { result : option-Option-Value (RefValue ℕ); ensures : { value : ⟦next_gives self.old result self.new⟧ where self = { old = loop-x.x-iterator; new = borrow-next.new; }, result = next.result; }; range-variants : { Some : (this-field-0 : RefValue ℕ) → (next.result ≡ option-Option-make-Some (RefValue ℕ) this-field-0) → this-field-0.now < (2 ^ 32); }; }\n      in-Some : { field-0 : RefValue ℕ; is : next.result ≡ option-Option-make-Some (RefValue ℕ) in-Some.field-0; }\n      ranges-x : { x : in-Some.field-0.now < (2 ^ 32); }\n      if-x-limit : { kept : vec-Vec-Value ℕ alloc-Global-Value; branch :\n      | inl way\n        if-x-limit : { is : in-Some.field-0.now ≤ args.limit; }\n        borrow-push : { new : vec-Vec-Value ℕ alloc-Global-Value; }\n        push : { result : ⊤; ensures : { value : ⟦self.new ≡ self.old ++ [ value ]⟧ where self = { old = loop-x.kept; new = borrow-push.new; }, value = in-Some.field-0.now; }; }\n        ranges-returned-kept : { kept-facts; }\n        kept-is : if-x-limit.kept ≡ borrow-push.new\n      | inr way\n        if-x-limit : { is : args.limit < in-Some.field-0.now; }\n        kept-is : if-x-limit.kept ≡ loop-x.kept\n      }\n      ranges-if-x-limit : { kept-facts; }\n    goal loop-x-preserved, line 8 : small.loop-x { this-call = this-call; args = args; items = args.items; limit = args.limit; kept = if-x-limit.kept; x-iterator = borrow-next.new; kept-initial = new-kept.result; x-iterator-initial = into_iter.result; target = target; }\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.sift.crate.needs use small-loop-x-preserved-goal\n      pub small-loop-x-preserved {𝓁} : small-loop-x-preserved-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      small-loop-x-preserved known = grind_qf\n\nfound 1 error",
+    "verifiedByCi": true
   }
 }

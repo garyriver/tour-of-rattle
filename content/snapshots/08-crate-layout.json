@@ -5,7 +5,7 @@
     "mode": "proved",
     "passed": true,
     "exitCode": 0,
-    "durationMs": 2800,
+    "durationMs": 4127,
     "verdict": {
       "status": "proved",
       "guarantee": "total, never_panics, NoIo, status ≡ 50",
@@ -18,9 +18,9 @@
     "diagnostics": [],
     "stdout": "",
     "returnStatus": 50,
-    "assembly": "",
-    "rawLog": "rattle verdict: proved (exit status 50)",
-    "verifiedByCi": false
+    "assembly": "0000000000003000 <crate_layout::main>:\n  mov    eax,0x32\n  ret\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3",
+    "rawLog": "/home/runner/.cache/rattleup/crate_layout-7bb966b4e1335983/crate_layout.bin",
+    "verifiedByCi": true
   },
   "broken": {
     "variantId": "broken",
@@ -28,7 +28,7 @@
     "mode": "proved",
     "passed": false,
     "exitCode": 1,
-    "durationMs": 1800,
+    "durationMs": 1510,
     "verdict": {
       "status": "failed",
       "guarantee": "Cannot unfold non-abbrev specification `clamp_hi`",
@@ -39,28 +39,36 @@
     },
     "openGoals": [
       {
-        "name": "clamp_u8-returns-goal",
-        "location": "src/main.rt:4:5",
-        "context": [
-          "val : ℕ",
-          "limit : ℕ"
-        ],
-        "target": "result ≡ clamp_hi val limit",
-        "hint": "Mark `clamp_hi` as `abbrev pub` in `specs/Lib.antt`, or add an unfolding lemma."
+        "name": "returns",
+        "location": "src/main.rt:6",
+        "context": [],
+        "target": "⟦result ≡ specs.clamp_hi val limit⟧ where val = args.val, limit = args.limit, result = if-limit-val.value"
+      },
+      {
+        "name": "returns",
+        "location": "src/main.rt:12",
+        "context": [],
+        "target": "⟦result ≡ 50⟧ where result = clamp_u8.result"
       }
     ],
     "diagnostics": [
       {
         "severity": "error",
-        "file": "specs/Lib.antt",
-        "line": 6,
-        "message": "open goal `clamp_u8-returns`: `clamp_hi` does not unfold automatically without `abbrev`"
+        "file": "src/main.rt",
+        "line": 3,
+        "message": "`clamp_u8` has goals that its tactic doesn't prove"
+      },
+      {
+        "severity": "error",
+        "file": "src/main.rt",
+        "line": 9,
+        "message": "`main` has goals that its tactic doesn't prove"
       }
     ],
     "stdout": "",
     "returnStatus": null,
     "assembly": "",
-    "rawLog": "error: open goal clamp_u8-returns",
-    "verifiedByCi": false
+    "rawLog": "error: `clamp_u8` has goals that its tactic doesn't prove\n --> /tmp/rattle-tour-08-crate-layout-broken-u9tQPg/crate/src/main.rt:3:1\n  |\n3 | pub fn clamp_u8(val: u8, limit: u8) -> u8\n  | ^\n      this-call : ThisCall\n      args : { val : ℕ; limit : ℕ; }\n      ranges : { val : args.val < (2 ^ 8); limit : args.limit < (2 ^ 8); }\n      if-limit-val : { value : ℕ; branch :\n      | inl way\n        if-limit-val : { is : args.limit < args.val; }\n        value-is : if-limit-val.value ≡ args.limit\n      | inr way\n        if-limit-val : { is : args.val ≤ args.limit; }\n        value-is : if-limit-val.value ≡ args.val\n      }\n      ranges-if-limit-val : { value : if-limit-val.value < (2 ^ 8); }\n    goal returns, line 6 : ⟦result ≡ specs.clamp_hi val limit⟧ where val = args.val, limit = args.limit, result = if-limit-val.value\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.crate_layout.crate.needs use clamp_u8-returns-goal\n      pub clamp_u8-returns {𝓁} : clamp_u8-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      clamp_u8-returns known = grind_qf\n\nerror: `main` has goals that its tactic doesn't prove\n --> /tmp/rattle-tour-08-crate-layout-broken-u9tQPg/crate/src/main.rt:9:1\n  |\n9 | fn main() -> u8\n  | ^\n      this-call : ThisCall\n      lock_limit : main-lock_limit ≤ this-call.lock_limit\n      clamp_u8 : { result : ℕ; ensures : { value : ⟦result ≡ specs.clamp_hi val limit⟧ where val = 120, limit = 50, result = clamp_u8.result; }; range : clamp_u8.result < (2 ^ 8); }\n    goal returns, line 12 : ⟦result ≡ 50⟧ where result = clamp_u8.result\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.crate_layout.crate.needs use main-returns-goal\n      pub main-returns {𝓁} : main-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      main-returns known = grind_qf\n\nfound 2 errors",
+    "verifiedByCi": true
   }
 }

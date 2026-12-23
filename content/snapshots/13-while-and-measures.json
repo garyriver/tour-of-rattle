@@ -5,7 +5,7 @@
     "mode": "proved",
     "passed": true,
     "exitCode": 0,
-    "durationMs": 3500,
+    "durationMs": 4321,
     "verdict": {
       "status": "proved",
       "guarantee": "total, never_panics, NoIo, status ≡ 2",
@@ -18,9 +18,9 @@
     "diagnostics": [],
     "stdout": "",
     "returnStatus": 2,
-    "assembly": "",
-    "rawLog": "rattle verdict: proved (exit status 2)",
-    "verifiedByCi": false
+    "assembly": "0000000000003000 <while_measures::main>:\n  mov    eax,0x2\n  ret\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3\n  int3",
+    "rawLog": "/home/runner/.cache/rattleup/while_measures-0aac094563f7f6e6/while_measures.bin",
+    "verifiedByCi": true
   },
   "broken": {
     "variantId": "broken",
@@ -28,7 +28,7 @@
     "mode": "proved",
     "passed": false,
     "exitCode": 1,
-    "durationMs": 1200,
+    "durationMs": 1511,
     "verdict": {
       "status": "failed",
       "guarantee": "Missing termination measure `loop-i-measure`",
@@ -43,13 +43,13 @@
         "severity": "error",
         "file": "proofs/Invariants.antt",
         "line": 8,
-        "message": "missing record field `loop-i-measure` in `find-given` (required for `#[total]` while loop)"
+        "message": "missing field(s) of `find-given`: loop-i-measure"
       }
     ],
     "stdout": "",
     "returnStatus": null,
     "assembly": "",
-    "rawLog": "error: missing field `loop-i-measure` in record of type `find-given`",
-    "verifiedByCi": false
+    "rawLog": "error: missing field(s) of `find-given`: loop-i-measure\n --> /tmp/rattle-tour-13-while-and-measures-broken-C90CKU/crate/proofs/Invariants.antt:8:8\n  |\n8 | find = record {\n  |        ^^^^^^^^\n\nfound 1 error",
+    "verifiedByCi": true
   }
 }

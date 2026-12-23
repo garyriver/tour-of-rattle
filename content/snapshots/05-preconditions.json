@@ -5,7 +5,7 @@
     "mode": "proved",
     "passed": true,
     "exitCode": 0,
-    "durationMs": 3100,
+    "durationMs": 4149,
     "verdict": {
       "status": "proved",
       "guarantee": "total, never_panics, NoIo, status ≡ 30",
@@ -18,9 +18,9 @@
     "diagnostics": [],
     "stdout": "",
     "returnStatus": 30,
-    "assembly": "",
-    "rawLog": "rattle verdict: proved (exit status 30)",
-    "verifiedByCi": false
+    "assembly": "/tmp/rattle-tour-05-preconditions-verified-tzAJKH/program.bin:     file format elf64-x86-64\n\n\nDisassembly of section .text:",
+    "rawLog": "/home/runner/.cache/rattleup/preconditions-55da0d252981cc99/preconditions.bin",
+    "verifiedByCi": true
   },
   "broken": {
     "variantId": "broken",
@@ -28,7 +28,7 @@
     "mode": "proved",
     "passed": false,
     "exitCode": 1,
-    "durationMs": 1800,
+    "durationMs": 1626,
     "verdict": {
       "status": "failed",
       "guarantee": "Caller precondition violated",
@@ -39,28 +39,24 @@
     },
     "openGoals": [
       {
-        "name": "main-at_checked-requires-goal",
-        "location": "src/main.rt:16:5",
-        "context": [
-          "table : List ℕ",
-          "table ≡ [10, 20, 30, 40]"
-        ],
-        "target": "4 < 4",
-        "hint": "Precondition `index < length items.now` evaluates to `4 < 4`, which is false."
+        "name": "at_checked-requires",
+        "location": "src/main.rt:16",
+        "context": [],
+        "target": "⟦index < length items.now⟧ where items = { now = 10 ∷ (20 ∷ (30 ∷ (40 ∷ []))); }, index = 4"
       }
     ],
     "diagnostics": [
       {
         "severity": "error",
         "file": "src/main.rt",
-        "line": 16,
-        "message": "unproved goal `main-at_checked-requires`: cannot prove `4 < length [10, 20, 30, 40]`"
+        "line": 13,
+        "message": "`main` has goals that its tactic doesn't prove"
       }
     ],
     "stdout": "",
     "returnStatus": null,
     "assembly": "",
-    "rawLog": "error: open goal main-at_checked-requires: 4 < 4",
-    "verifiedByCi": false
+    "rawLog": "error: `main` has goals that its tactic doesn't prove\n  --> /tmp/rattle-tour-05-preconditions-broken-8kBaAc/crate/src/main.rt:13:1\n   |\n13 | fn main() -> u8 {\n   | ^\n      this-call : ThisCall\n      lock_limit : main-lock_limit ≤ this-call.lock_limit\n      target : Target\n      target-width : address_space target ≡ 2 ^ usize_bits\n      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }\n    goal at_checked-requires, line 16 : ⟦index < length items.now⟧ where items = { now = 10 ∷ (20 ∷ (30 ∷ (40 ∷ []))); }, index = 4\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.preconditions.crate.needs use main-at_checked-requires-goal\n      pub main-at_checked-requires {𝓁} : main-at_checked-requires-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      main-at_checked-requires known = grind_qf\n\nfound 1 error",
+    "verifiedByCi": true
   }
 }
