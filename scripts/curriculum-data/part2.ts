@@ -1574,14 +1574,14 @@ fn main() -> u8
         language: 'antt',
         content: `from RattleGenerated.Prelude use ℕ, ◌*◌
 
-pub twice : ℕ → ℕ
+unfoldable pub twice : ℕ → ℕ
 twice n = 2 * n
 `,
       },
       {
         path: 'proofs/Lib.antt',
         language: 'antt',
-        content: `from RattleGenerated.Prelude use ThisTarget, ℕ, ◌*◌, ◌+◌, ◌≡◌
+        content: `from RattleGenerated.Prelude use ThisTarget, ℕ, ◌+◌, ◌≡◌
 mod proofs ⦃this_target : ThisTarget⦄ where
 
 from Rattle.core.specs.Lemmas.Auto use auto
@@ -1635,14 +1635,14 @@ fn main() -> u8
             language: 'antt',
             content: `from Prim.Native.Nat use ℕ, ◌*◌
 
-pub twice : ℕ → ℕ
+unfoldable pub twice : ℕ → ℕ
 twice n = 2 * n
 `,
           },
           {
             path: 'proofs/Lib.antt',
             language: 'antt',
-            content: `from RattleGenerated.Prelude use ThisTarget, ℕ, ◌*◌, ◌+◌, ◌≡◌
+            content: `from RattleGenerated.Prelude use ThisTarget, ℕ, ◌+◌, ◌≡◌
 mod proofs ⦃this_target : ThisTarget⦄ where
 
 from Rattle.core.specs.Lemmas.Auto use auto
@@ -1706,7 +1706,7 @@ fn main() -> u8 {
             language: 'antt',
             content: `from Prim.Native.Nat use ℕ, ◌*◌
 
-pub twice : ℕ → ℕ
+unfoldable pub twice : ℕ → ℕ
 twice n = 2 * n
 `,
           },

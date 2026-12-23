@@ -14,12 +14,12 @@
       {
         "path": "specs/Lib.antt",
         "language": "antt",
-        "content": "from Prim.Native.Nat use ℕ, ◌*◌\n\npub twice : ℕ → ℕ\ntwice n = 2 * n\n"
+        "content": "from Prim.Native.Nat use ℕ, ◌*◌\n\nunfoldable pub twice : ℕ → ℕ\ntwice n = 2 * n\n"
       },
       {
         "path": "proofs/Lib.antt",
         "language": "antt",
-        "content": "from RattleGenerated.Prelude use ThisTarget, ℕ, ◌*◌, ◌+◌, ◌≡◌\nmod proofs ⦃this_target : ThisTarget⦄ where\n\nfrom Rattle.core.specs.Lemmas.Auto use auto\nfrom Rattle.tactics_lemmas.specs use twice\n\npub twice_eq : (n : ℕ) → twice n ≡ n + n\nunfolding twice\ntwice_eq _ = omega\n\npub ruleset default_tactic = (auto, twice_eq)\n"
+        "content": "from RattleGenerated.Prelude use ThisTarget, ℕ, ◌+◌, ◌≡◌\nmod proofs ⦃this_target : ThisTarget⦄ where\n\nfrom Rattle.core.specs.Lemmas.Auto use auto\nfrom Rattle.tactics_lemmas.specs use twice\n\npub twice_eq : (n : ℕ) → twice n ≡ n + n\nunfolding twice\ntwice_eq _ = omega\n\npub ruleset default_tactic = (auto, twice_eq)\n"
       }
     ]
   },
@@ -38,7 +38,7 @@
       {
         "path": "specs/Lib.antt",
         "language": "antt",
-        "content": "from Prim.Native.Nat use ℕ, ◌*◌\n\npub twice : ℕ → ℕ\ntwice n = 2 * n\n"
+        "content": "from Prim.Native.Nat use ℕ, ◌*◌\n\nunfoldable pub twice : ℕ → ℕ\ntwice n = 2 * n\n"
       },
       {
         "path": "proofs/Lib.antt",
