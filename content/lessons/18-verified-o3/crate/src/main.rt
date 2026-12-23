@@ -1,0 +1,21 @@
+#![targets("x86_64-linux")]
+#![total]
+
+#[inline(never)]
+pub fn dot4(a: &[u8], b: &[u8]) -> u64
+    requires { (4 ≤ length a.now) × (4 ≤ length b.now) }
+{
+    (a[0] as u64) * (b[0] as u64)
+        + (a[1] as u64) * (b[1] as u64)
+        + (a[2] as u64) * (b[2] as u64)
+        + (a[3] as u64) * (b[3] as u64)
+}
+
+fn main() -> u8
+    ensures { result ≤ 255 }
+{
+    let x = [2u8, 3, 4, 5];
+    let y = [10u8, 10, 10, 10];
+    let sum = dot4(&x, &y);
+    if sum < 256 { sum as u8 } else { 255 }
+}

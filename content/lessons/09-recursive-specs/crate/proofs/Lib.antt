@@ -1,0 +1,13 @@
+from RattleGenerated.Prelude use List, ThisTarget, [], refl, ℕ, ◌++◌, ◌∷◌, ◌≡◌
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.sift.specs use below
+from native.List use lengths
+from std.List use append-nil, append_assoc
+
+pub below-append : (limit : ℕ) (xs ys : List ℕ) → below limit (xs ++ ys) ≡ below limit xs ++ below limit ys
+below-append _ [] _ = refl
+below-append limit (x ∷ xs) ys = grind (append_assoc, below-append limit xs ys)
+
+pub ruleset default_tactic = (auto, lengths, append-nil, append_assoc, below-append)

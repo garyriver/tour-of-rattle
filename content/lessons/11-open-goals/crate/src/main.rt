@@ -1,0 +1,15 @@
+#![total]
+
+pub fn half_sum(a: u8, b: u8) -> u8
+    ensures { result ≤ 255 }
+{
+    let (left, right) = (a / 2, b / 2);
+    prove! { left + right < 256 };
+    left + right
+}
+
+fn main() -> u8
+    ensures { result ≡ 199 }
+{
+    half_sum(200, 199)
+}

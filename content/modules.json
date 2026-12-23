@@ -1,0 +1,75 @@
+{
+  "title": "A Tour of Rattle",
+  "subtitle": "An interactive tour of Anthropic's formally verified Rust-like language and the AnTT proof assistant.",
+  "upstreamCommit": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "modules": [
+    {
+      "id": "welcome",
+      "number": 1,
+      "title": "Welcome & The Rust Dialect",
+      "description": "Start with ordinary Rust syntax, see how Rattle proves memory safety automatically, and learn why plain Rattle makes types linear and operators into proof obligations.",
+      "lessons": [
+        "01-hello-dialect",
+        "02-linear-types",
+        "03-operators-are-goals"
+      ]
+    },
+    {
+      "id": "contracts",
+      "number": 2,
+      "title": "Contracts (requires & ensures)",
+      "description": "Write preconditions, postconditions, and totality claims over immutable and mutable borrows, and test that contracts reject broken implementations.",
+      "lessons": [
+        "04-first-contract",
+        "05-preconditions",
+        "06-borrows-in-contracts",
+        "07-weak-contracts"
+      ]
+    },
+    {
+      "id": "specs",
+      "number": 3,
+      "title": "Specifications in AnTT (specs/)",
+      "description": "Separate executable Rattle code from mathematical specifications in AnTT using explicit imports, transparent abbreviations, recursive list functions, and generated crate types.",
+      "lessons": [
+        "08-crate-layout",
+        "09-recursive-specs",
+        "10-types-and-enums"
+      ]
+    },
+    {
+      "id": "proofs",
+      "number": 4,
+      "title": "Loop Invariants & Tactics (proofs/)",
+      "description": "Read compiler-generated proof goals, write invariants for for-loops and while-loops, supply termination measures, and close goals with AnTT tactics and inductive lemmas.",
+      "lessons": [
+        "11-open-goals",
+        "12-for-invariants",
+        "13-while-and-measures",
+        "14-tactics-and-lemmas"
+      ]
+    },
+    {
+      "id": "systems",
+      "number": 5,
+      "title": "Models, Unsafe Code & Concurrency",
+      "description": "Hide private representation invariants behind mathematical Models, verify raw pointer operations in separation logic, and run multi-threaded programs safely.",
+      "lessons": [
+        "15-type-models",
+        "16-verified-unsafe",
+        "17-threads-and-io"
+      ]
+    },
+    {
+      "id": "machine",
+      "number": 6,
+      "title": "Verified x86-64 & The Trust Boundary",
+      "description": "Inspect x86-64 O3 machine code after bounds checks are proved away, audit explicit axioms in verdicts, and understand Rattle’s formal threat model.",
+      "lessons": [
+        "18-verified-o3",
+        "19-ffi-axioms",
+        "20-threat-model"
+      ]
+    }
+  ]
+}

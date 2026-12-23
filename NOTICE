@@ -1,0 +1,19 @@
+Tour of Rattle
+Copyright 2026 Gary River
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Attribution Notice:
+-------------------
+Lesson examples, language specifications, and standard library contracts in this
+tour adapt or quote code from Anthropic's Rattle research preview
+(https://github.com/anthropics/rattle, commit 3237c1496bb7566637d2bacf51c67d8c984d4e56):
+  Copyright 2026 Anthropic PBC — Licensed under the Apache License, Version 2.0.
+
+This is an independent educational project. It is not affiliated with, sponsored
+by, or endorsed by Anthropic PBC. Upstream Rattle and AnTT are unmaintained,
+unaudited research previews and must not be used in production.

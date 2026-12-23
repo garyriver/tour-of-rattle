@@ -1,0 +1,40 @@
+[
+  {
+    "id": "verified",
+    "label": "Verified",
+    "kind": "verified",
+    "description": "Constructs 0, steps twice by +2, and preserves `n % 2 ≡ 0` across every mutation.",
+    "expectProveSuccess": true,
+    "files": [
+      {
+        "path": "src/main.rt",
+        "language": "rattle",
+        "content": "#![total]\n\nuse std::marker::Model;\n\n#[derive(Drop)]\npub struct Even {\n    n: u8,\n    ghost even: { n % 2 ≡ 0 },\n}\n\nimpl Model for Even {\n    ghost Value = { ℕ };\n    ghost Even = { λ n. n };\n}\n\nimpl Even {\n    pub fn zero() -> Even\n        ensures { result ≡ 0 }\n    {\n        Even { n: 0 }\n    }\n\n    pub fn step(&mut self)\n        requires { self.old + 2 < 256 }\n        ensures { self.new ≡ self.old + 2 }\n    {\n        self.n += 2;\n    }\n\n    pub fn get(&self) -> u8\n        ensures { (result ≡ self.now) × (result % 2 ≡ 0) }\n    {\n        self.n\n    }\n}\n\nfn main() -> u8\n    ensures { (result ≡ 4) × (result % 2 ≡ 0) }\n{\n    let mut counter = Even::zero();\n    counter.step();\n    counter.step();\n    counter.get()\n}\n"
+      },
+      {
+        "path": "proofs/Lib.antt",
+        "language": "antt",
+        "content": "pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+      }
+    ]
+  },
+  {
+    "id": "broken",
+    "label": "Broken Invariant (3)",
+    "kind": "broken-code",
+    "description": "Constructing `Even { n: 3 }` violates `ghost even: { n % 2 ≡ 0 }`.",
+    "expectProveSuccess": false,
+    "files": [
+      {
+        "path": "src/main.rt",
+        "language": "rattle",
+        "content": "#![total]\n\n#[derive(Drop)]\npub struct Even {\n    n: u8,\n    ghost even: { n % 2 ≡ 0 },\n}\n\nfn main() -> u8 {\n    // 3 is odd: fails invariant_of-bad!\n    let bad = Even { n: 3 };\n    bad.n\n}\n"
+      },
+      {
+        "path": "proofs/Lib.antt",
+        "language": "antt",
+        "content": "pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+      }
+    ]
+  }
+]

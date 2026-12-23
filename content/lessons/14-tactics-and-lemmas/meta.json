@@ -1,0 +1,11 @@
+{
+  "slug": "14-tactics-and-lemmas",
+  "module": "proofs",
+  "title": "AnTT Tactics: omega, grind_qf, grind, and Lemmas",
+  "summary": "Choose the right AnTT proof tactic and extend default_tactic with inductive lemmas.",
+  "readingMinutes": 5,
+  "crateName": "tactics_lemmas",
+  "extraArgs": [],
+  "challengeTitle": "Try refl Where Arithmetic Is Stuck",
+  "challengePrompt": "Select \"Stuck refl Error\" to replace `omega` with `refl` on `twice_eq`. Because `n + n` and `2 * n` do not reduce to identical syntax on a variable `n`, `refl` fails while `omega` succeeds."
+}

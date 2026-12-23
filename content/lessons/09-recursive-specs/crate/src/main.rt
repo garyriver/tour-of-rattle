@@ -1,0 +1,22 @@
+#![targets("x86_64-linux")]
+#![total]
+
+pub fn small(items: &[u32], limit: u32) -> Vec<u32>
+    ensures { result ≡ specs.below limit items.now }
+{
+    let mut kept = Vec::new();
+    for &x in items {
+        if x < limit {
+            kept.push(x);
+        }
+    }
+    kept
+}
+
+fn main() -> u8
+    ensures { result ≡ 2 }
+{
+    let sample = [1u32, 9, 2, 8];
+    let filtered = small(&sample, 5);
+    filtered.len() as u8
+}

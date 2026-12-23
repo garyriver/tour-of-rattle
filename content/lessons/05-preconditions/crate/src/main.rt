@@ -1,0 +1,18 @@
+#![targets("x86_64-linux")]
+#![total]
+
+ghost { from native.List use get_elem? };
+
+pub fn at_checked(items: &[u8], index: usize) -> u8
+    requires { index < length items.now }
+    ensures { get_elem? items.now index ≡ Some result }
+{
+    items[index]
+}
+
+fn main() -> u8
+    ensures { result ≡ 30 }
+{
+    let table = [10u8, 20, 30, 40];
+    at_checked(&table, 2)
+}

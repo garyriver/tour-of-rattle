@@ -1,0 +1,50 @@
+[
+  {
+    "id": "verified",
+    "label": "Verified",
+    "kind": "verified",
+    "description": "Unfolds `twice` in lemma `twice_eq` with `omega`, then feeds `twice_eq` into `default_tactic`.",
+    "expectProveSuccess": true,
+    "files": [
+      {
+        "path": "src/main.rt",
+        "language": "rattle",
+        "content": "#![total]\n\npub fn abs_diff(a: u32, b: u32) -> u32\n    ensures le { a ≤ b → result ≡ b - a }\n    ensures ge { b ≤ a → result ≡ a - b }\n{\n    if a < b { b - a } else { a - b }\n}\n\npub fn double_small(n: u8) -> u16\n    ensures { result ≡ specs.twice (n as u16) }\n{\n    (n as u16) + (n as u16)\n}\n\nfn main() -> u8\n    ensures { result ≡ 25 }\n{\n    let d = abs_diff(15, 40) as u8;\n    let _two = double_small(10);\n    d\n}\n"
+      },
+      {
+        "path": "specs/Lib.antt",
+        "language": "antt",
+        "content": "from Prim.Native.Nat use ℕ, ◌*◌\n\npub twice : ℕ → ℕ\ntwice n = 2 * n\n"
+      },
+      {
+        "path": "proofs/Lib.antt",
+        "language": "antt",
+        "content": "from RattleGenerated.Prelude use ThisTarget, ℕ, ◌*◌, ◌+◌, ◌≡◌\nmod proofs ⦃this_target : ThisTarget⦄ where\n\nfrom Rattle.core.specs.Lemmas.Auto use auto\nfrom Rattle.tactics_lemmas.specs use twice\n\npub twice_eq : (n : ℕ) → twice n ≡ n + n\nunfolding twice\ntwice_eq _ = omega\n\npub ruleset default_tactic = (auto, twice_eq)\n"
+      }
+    ]
+  },
+  {
+    "id": "broken",
+    "label": "Stuck refl Error",
+    "kind": "broken-proof",
+    "description": "`refl` cannot equate `2 * n` with `n + n` on a symbolic natural number `n`.",
+    "expectProveSuccess": false,
+    "files": [
+      {
+        "path": "src/main.rt",
+        "language": "rattle",
+        "content": "#![total]\n\npub fn double_small(n: u8) -> u16\n    ensures { result ≡ specs.twice (n as u16) }\n{\n    (n as u16) + (n as u16)\n}\n\nfn main() -> u8 {\n    double_small(10) as u8\n}\n"
+      },
+      {
+        "path": "specs/Lib.antt",
+        "language": "antt",
+        "content": "from Prim.Native.Nat use ℕ, ◌*◌\n\npub twice : ℕ → ℕ\ntwice n = 2 * n\n"
+      },
+      {
+        "path": "proofs/Lib.antt",
+        "language": "antt",
+        "content": "from RattleGenerated.Prelude use ThisTarget, refl, ℕ, ◌*◌, ◌+◌, ◌≡◌\nmod proofs ⦃this_target : ThisTarget⦄ where\n\nfrom Rattle.core.specs.Lemmas.Auto use auto\nfrom Rattle.tactics_lemmas.specs use twice\n\npub twice_eq : (n : ℕ) → twice n ≡ n + n\nunfolding twice\ntwice_eq _ = refl\n\npub ruleset default_tactic = (auto, twice_eq)\n"
+      }
+    ]
+  }
+]

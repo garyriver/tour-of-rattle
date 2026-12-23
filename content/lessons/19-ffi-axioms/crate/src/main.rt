@@ -1,0 +1,13 @@
+#![total]
+
+pub fn threshold() -> u8
+    ensures { 1 ≤ result }
+{
+    10
+}
+
+fn main() -> u8
+    ensures { 1 ≤ result }
+{
+    threshold()
+}

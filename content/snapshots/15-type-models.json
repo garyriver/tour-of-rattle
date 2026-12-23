@@ -1,0 +1,65 @@
+{
+  "verified": {
+    "variantId": "verified",
+    "label": "Verified",
+    "mode": "proved",
+    "passed": true,
+    "exitCode": 0,
+    "durationMs": 3100,
+    "verdict": {
+      "status": "proved",
+      "guarantee": "total, never_panics, NoIo, status ≡ 4 ∧ status % 2 ≡ 0",
+      "total": true,
+      "neverPanics": true,
+      "ioPolicy": "NoIo",
+      "axioms": []
+    },
+    "openGoals": [],
+    "diagnostics": [],
+    "stdout": "",
+    "returnStatus": 4,
+    "assembly": "",
+    "rawLog": "rattle verdict: proved (exit status 4)",
+    "verifiedByCi": false
+  },
+  "broken": {
+    "variantId": "broken",
+    "label": "Broken Invariant (3)",
+    "mode": "proved",
+    "passed": false,
+    "exitCode": 1,
+    "durationMs": 1700,
+    "verdict": {
+      "status": "failed",
+      "guarantee": "Struct invariant `3 % 2 ≡ 0` refuted",
+      "total": false,
+      "neverPanics": false,
+      "ioPolicy": "NoIo",
+      "axioms": []
+    },
+    "openGoals": [
+      {
+        "name": "main-invariant_of-bad-goal",
+        "location": "src/main.rt:11:15",
+        "context": [
+          "n ≡ 3"
+        ],
+        "target": "3 % 2 ≡ 0",
+        "hint": "3 % 2 computes to 1, so `1 ≡ 0` is uninhabited."
+      }
+    ],
+    "diagnostics": [
+      {
+        "severity": "error",
+        "file": "src/main.rt",
+        "line": 11,
+        "message": "unproved goal `main-invariant_of-bad`: cannot show `3 % 2 ≡ 0`"
+      }
+    ],
+    "stdout": "",
+    "returnStatus": null,
+    "assembly": "",
+    "rawLog": "error: open goal main-invariant_of-bad: 1 ≡ 0",
+    "verifiedByCi": false
+  }
+}

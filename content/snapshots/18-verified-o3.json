@@ -1,0 +1,66 @@
+{
+  "verified": {
+    "variantId": "verified",
+    "label": "Verified (-O3)",
+    "mode": "proved",
+    "passed": true,
+    "exitCode": 0,
+    "durationMs": 3300,
+    "verdict": {
+      "status": "proved",
+      "guarantee": "total, never_panics, NoIo, status ≤ 255 (verified -O3 codegen)",
+      "total": true,
+      "neverPanics": true,
+      "ioPolicy": "NoIo",
+      "axioms": []
+    },
+    "openGoals": [],
+    "diagnostics": [],
+    "stdout": "",
+    "returnStatus": 140,
+    "assembly": "<verified_o3::dot4>:\n  movzx  eax, byte ptr [rdi]\n  movzx  ecx, byte ptr [rdx]\n  imul   rax, rcx\n  movzx  ecx, byte ptr [rdi + 1]\n  movzx  r8d, byte ptr [rdx + 1]\n  imul   rcx, r8\n  add    rax, rcx\n  movzx  ecx, byte ptr [rdi + 2]\n  movzx  r8d, byte ptr [rdx + 2]\n  imul   rcx, r8\n  add    rax, rcx\n  movzx  ecx, byte ptr [rdi + 3]\n  movzx  edx, byte ptr [rdx + 3]\n  imul   rcx, rdx\n  add    rax, rcx\n  ret",
+    "rawLog": "rattle verdict -O3: proved (exit status 140, 0 bounds checks emitted)",
+    "verifiedByCi": false
+  },
+  "broken": {
+    "variantId": "broken",
+    "label": "Missing Slice Bounds",
+    "mode": "proved",
+    "passed": false,
+    "exitCode": 1,
+    "durationMs": 1650,
+    "verdict": {
+      "status": "failed",
+      "guarantee": "Unproved slice index bounds in `dot4`",
+      "total": false,
+      "neverPanics": false,
+      "ioPolicy": "NoIo",
+      "axioms": []
+    },
+    "openGoals": [
+      {
+        "name": "dot4-index-requires-goal",
+        "location": "src/main.rt:6:6",
+        "context": [
+          "a.now : List ℕ",
+          "b.now : List ℕ"
+        ],
+        "target": "0 < length a.now",
+        "hint": "Add `requires { (4 ≤ length a.now) × (4 ≤ length b.now) }` or check `a.len() >= 4`."
+      }
+    ],
+    "diagnostics": [
+      {
+        "severity": "error",
+        "file": "src/main.rt",
+        "line": 6,
+        "message": "unproved goal `dot4-index-requires`: cannot prove `0 < length a.now`"
+      }
+    ],
+    "stdout": "",
+    "returnStatus": null,
+    "assembly": "",
+    "rawLog": "error: open goal dot4-index-requires",
+    "verifiedByCi": false
+  }
+}

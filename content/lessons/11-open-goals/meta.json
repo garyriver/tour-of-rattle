@@ -1,0 +1,11 @@
+{
+  "slug": "11-open-goals",
+  "module": "proofs",
+  "title": "Reading Open Goals, Holes (?), and prove!",
+  "summary": "Inspect open goals with `?` holes and share intermediate facts inside a body with `prove!`.",
+  "readingMinutes": 4,
+  "crateName": "open_goals",
+  "extraArgs": [],
+  "challengeTitle": "Leave a Proof Hole (?) Open",
+  "challengePrompt": "Select \"Inspect Hole (?)\" to replace `omega` with `?` in `proofs/Lib.antt` and inspect the open goal context that AnTT prints."
+}

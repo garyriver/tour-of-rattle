@@ -1,0 +1,68 @@
+{
+  "verified": {
+    "variantId": "verified",
+    "label": "Verified",
+    "mode": "proved",
+    "passed": true,
+    "exitCode": 0,
+    "durationMs": 2800,
+    "verdict": {
+      "status": "proved",
+      "guarantee": "total, never_panics, NoIo, status ≡ 199",
+      "total": true,
+      "neverPanics": true,
+      "ioPolicy": "NoIo",
+      "axioms": []
+    },
+    "openGoals": [],
+    "diagnostics": [],
+    "stdout": "",
+    "returnStatus": 199,
+    "assembly": "",
+    "rawLog": "rattle verdict: proved (exit status 199)",
+    "verifiedByCi": false
+  },
+  "broken": {
+    "variantId": "broken",
+    "label": "Inspect Hole (?)",
+    "mode": "proved",
+    "passed": false,
+    "exitCode": 1,
+    "durationMs": 1500,
+    "verdict": {
+      "status": "failed",
+      "guarantee": "Unsolved hole `?` in `proofs/Lib.antt`",
+      "total": false,
+      "neverPanics": false,
+      "ioPolicy": "NoIo",
+      "axioms": []
+    },
+    "openGoals": [
+      {
+        "name": "?0 (in half_sum-prove)",
+        "location": "proofs/Lib.antt:8:24",
+        "context": [
+          "known.args.a < 256",
+          "known.args.b < 256",
+          "known.left.is : left ≡ a / 2",
+          "known.right.is : right ≡ b / 2"
+        ],
+        "target": "left + right < 256",
+        "hint": "Replace `?` with `omega` to close this linear arithmetic goal."
+      }
+    ],
+    "diagnostics": [
+      {
+        "severity": "error",
+        "file": "proofs/Lib.antt",
+        "line": 8,
+        "message": "unsolved hole `?`: goal `left + right < 256`"
+      }
+    ],
+    "stdout": "",
+    "returnStatus": null,
+    "assembly": "",
+    "rawLog": "goal ?0 at proofs/Lib.antt:8:24: ⊢ left + right < 256",
+    "verifiedByCi": false
+  }
+}

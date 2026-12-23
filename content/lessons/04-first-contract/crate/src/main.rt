@@ -1,0 +1,14 @@
+#![total]
+
+#[inline]
+pub fn max(x: u8, y: u8) -> u8
+    ensures { result ≡ specs.larger x y }
+{
+    if x < y { y } else { x }
+}
+
+fn main() -> u8
+    ensures { result ≡ 42 }
+{
+    max(17, 42)
+}

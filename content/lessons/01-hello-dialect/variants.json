@@ -1,0 +1,30 @@
+[
+  {
+    "id": "verified",
+    "label": "Verified",
+    "kind": "verified",
+    "description": "Compiles and proves memory safety automatically in the Rust dialect.",
+    "expectProveSuccess": true,
+    "files": [
+      {
+        "path": "src/main.rt",
+        "language": "rattle",
+        "content": "// Lesson 01: Automatic memory-safety proof in the Rust dialect.\n#![dialect(Rust)]\n\nfn normalize(word: &str) -> String {\n    word.chars()\n        .filter(|c| c.is_alphabetic())\n        .collect::<String>()\n        .to_lowercase()\n}\n\nfn main() {\n    let words = [\"Rattle!\", \"Rust-like\", \"Proved2026\"];\n    for raw in words {\n        let clean = normalize(raw);\n        println!(\"{raw} -> {clean}\");\n    }\n}\n"
+      }
+    ]
+  },
+  {
+    "id": "broken",
+    "label": "Missing Dialect",
+    "kind": "broken-code",
+    "description": "Plain Rattle rejects unconfined println! in main unless explicitly marked.",
+    "expectProveSuccess": false,
+    "files": [
+      {
+        "path": "src/main.rt",
+        "language": "rattle",
+        "content": "// Plain Rattle without #![dialect(Rust)]:\n// main cannot perform unconfined I/O unless marked #[unconfined].\n\nfn main() {\n    println!(\"hello without dialect\");\n}\n"
+      }
+    ]
+  }
+]

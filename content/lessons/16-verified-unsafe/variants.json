@@ -1,0 +1,40 @@
+[
+  {
+    "id": "verified",
+    "label": "Verified",
+    "kind": "verified",
+    "description": "Steps through MIR raw-pointer address roundtrip, store, load, and stack release in separation logic.",
+    "expectProveSuccess": true,
+    "files": [
+      {
+        "path": "src/main.rt",
+        "language": "rattle",
+        "content": "#![total]\n\nuse core::operations::{addr, load, store, with_addr};\n\nfn main() -> u8\n    ensures { result ≡ 7 }\n{\n    let mut byte: u8 = 0;\n    let start = &raw mut byte;\n    unsafe {\n        let address = addr(start);\n        store(with_addr(start, address), 7);\n        load(start)\n    }\n}\n"
+      },
+      {
+        "path": "proofs/Lib.antt",
+        "language": "antt",
+        "content": "from RattleGenerated.Prelude use ThisTarget\nmod proofs {𝓁} ⦃this_target : ThisTarget⦄ where\n\nuse Rattle.core.specs.Lemmas.Written\nfrom Rattle.verified_unsafe.contracts {𝓁} use main-contract\nuse Rattle.verified_unsafe.crate.goals {𝓁} as goals\nuse Rattle.verified_unsafe.crate.src\nfrom RattleAssertions.Assertion {𝓁} use Resources\nfrom RattleContracts.Steps use implementing\nfrom RattleContracts.Steps {𝓁, 𝓁} use leaving\nfrom RattleIntegers.Integer use pos\nfrom RattleLanguage.Syntax use Ty, u8\nfrom RattleLanguage.Value use Value\nfrom RattleOwnership.Setting {𝓁} use\n    Setting, the_base, the_declarations, the_lifetimes, the_machine, the_notes\nfrom RattleSep.Obtaining use learn\nfrom RattleSep.Places.Laws {𝓁} use points_room, room_place\nfrom RattleSep.Statements.Accesses {𝓁} use loading, releasing, reserving, storing\nfrom RattleSep.Statements.Copies {𝓁} use past_copies\nfrom RattleSep.Statements.Effects {𝓁} use addressing\nfrom RattleSep.Statements.Steps {𝓁} use assigning, returning\nfrom RattleSpecs.Contract {𝓁} use the_logic\nfrom RattleSpecs.Proofs.SepAssertion {𝓁} use itself, mono\nfrom RattleSpecs.Proofs.SepScript {𝓁} use ◌>>=◌, ◌>>◌\nfrom RattleStatements.Proofs.Calls {𝓁} use goal_contract, known_by\nfrom std.List use [], ◌∷◌\nfrom std.Option use none\nfrom std.Path use refl\n\nmod _ ⦃R : Resources⦄ ⦃S : Setting⦄ where\n  pub main-by_hand : goals.main\n  main-by_hand G B x uses _ _ =\n      implementing src.main [] (goal_contract main-contract none B x)\n        (known_by G B.callees goals.main-uses uses) refl refl\n        λ _ _ _ _ _. do\n          _ ← reserving \"byte\" \"storage\" refl\n          is_place ← learn [ \"byte\" ] (room_place _ _)\n          storing \"byte\" refl itself\n          addressing refl is_place\n          past_copies refl\n          assigning refl\n          past_copies refl\n          assigning refl\n          storing \"byte\" refl (points_room _ _ _)\n          past_copies refl\n          loading _ _ \"byte\" refl itself\n          releasing \"byte\" \"storage\" refl (mono (points_room _ _ _) itself)\n          returning refl\n          leaving [] refl (Written.plain_result G (Ty.int u8) _ (Value.int u8 (pos 7)) λ _. refl)\n"
+      }
+    ]
+  },
+  {
+    "id": "broken",
+    "label": "Pointer Value Mismatch",
+    "kind": "broken-code",
+    "description": "Writing 9 through `store(...)` makes `loading` produce `Value.int u8 (pos 9)` instead of `pos 7`.",
+    "expectProveSuccess": false,
+    "files": [
+      {
+        "path": "src/main.rt",
+        "language": "rattle",
+        "content": "#![total]\n\nuse core::operations::{addr, load, store, with_addr};\n\nfn main() -> u8\n    ensures { result ≡ 7 }\n{\n    let mut byte: u8 = 0;\n    let start = &raw mut byte;\n    unsafe {\n        let address = addr(start);\n        // Bug: stores 9 instead of 7!\n        store(with_addr(start, address), 9);\n        load(start)\n    }\n}\n"
+      },
+      {
+        "path": "proofs/Lib.antt",
+        "language": "antt",
+        "content": "from RattleGenerated.Prelude use ThisTarget\nmod proofs {𝓁} ⦃this_target : ThisTarget⦄ where\n\nuse Rattle.core.specs.Lemmas.Written\nfrom Rattle.verified_unsafe.contracts {𝓁} use main-contract\nuse Rattle.verified_unsafe.crate.goals {𝓁} as goals\nuse Rattle.verified_unsafe.crate.src\nfrom RattleAssertions.Assertion {𝓁} use Resources\nfrom RattleContracts.Steps use implementing\nfrom RattleContracts.Steps {𝓁, 𝓁} use leaving\nfrom RattleIntegers.Integer use pos\nfrom RattleLanguage.Syntax use Ty, u8\nfrom RattleLanguage.Value use Value\nfrom RattleOwnership.Setting {𝓁} use\n    Setting, the_base, the_declarations, the_lifetimes, the_machine, the_notes\nfrom RattleSep.Obtaining use learn\nfrom RattleSep.Places.Laws {𝓁} use points_room, room_place\nfrom RattleSep.Statements.Accesses {𝓁} use loading, releasing, reserving, storing\nfrom RattleSep.Statements.Copies {𝓁} use past_copies\nfrom RattleSep.Statements.Effects {𝓁} use addressing\nfrom RattleSep.Statements.Steps {𝓁} use assigning, returning\nfrom RattleSpecs.Contract {𝓁} use the_logic\nfrom RattleSpecs.Proofs.SepAssertion {𝓁} use itself, mono\nfrom RattleSpecs.Proofs.SepScript {𝓁} use ◌>>=◌, ◌>>◌\nfrom RattleStatements.Proofs.Calls {𝓁} use goal_contract, known_by\nfrom std.List use [], ◌∷◌\nfrom std.Option use none\nfrom std.Path use refl\n\nmod _ ⦃R : Resources⦄ ⦃S : Setting⦄ where\n  pub main-by_hand : goals.main\n  main-by_hand G B x uses _ _ =\n      implementing src.main [] (goal_contract main-contract none B x)\n        (known_by G B.callees goals.main-uses uses) refl refl\n        λ _ _ _ _ _. do\n          _ ← reserving \"byte\" \"storage\" refl\n          is_place ← learn [ \"byte\" ] (room_place _ _)\n          storing \"byte\" refl itself\n          addressing refl is_place\n          past_copies refl\n          assigning refl\n          past_copies refl\n          assigning refl\n          storing \"byte\" refl (points_room _ _ _)\n          past_copies refl\n          loading _ _ \"byte\" refl itself\n          releasing \"byte\" \"storage\" refl (mono (points_room _ _ _) itself)\n          returning refl\n          leaving [] refl (Written.plain_result G (Ty.int u8) _ (Value.int u8 (pos 7)) λ _. refl)\n"
+      }
+    ]
+  }
+]

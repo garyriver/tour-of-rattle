@@ -1,0 +1,40 @@
+[
+  {
+    "id": "verified",
+    "label": "Verified (With --axiom)",
+    "kind": "verified",
+    "description": "Build passes with `--axiom Prim.Axiom.lem` and surfaces `Prim.Axiom.lem` in the Verdict.",
+    "expectProveSuccess": true,
+    "files": [
+      {
+        "path": "src/main.rt",
+        "language": "rattle",
+        "content": "#![total]\n\npub fn threshold() -> u8\n    ensures { 1 ≤ result }\n{\n    10\n}\n\nfn main() -> u8\n    ensures { 1 ≤ result }\n{\n    threshold()\n}\n"
+      },
+      {
+        "path": "proofs/Lib.antt",
+        "language": "antt",
+        "content": "from RattleGenerated.Prelude use ThisTarget, ℕ, ◌≤◌\nmod proofs ⦃this_target : ThisTarget⦄ where\n\nfrom Prim.Axiom use lem\nfrom Rattle.axioms_demo.crate.needs use main-needs, threshold-needs\nfrom native.Bridge use le_prop\n\n-- Uses Law of Excluded Middle (Prim.Axiom.lem), which the Verdict records!\nclassically_le : 1 ≤ 10\nclassically_le = elim (lem (1 ≤ 10) le_prop) [ yes holds ↦ holds | no _ ↦ omega ]\n\npub threshold {𝓁} : threshold-needs {𝓁}\nthreshold = record { returns = λ _. classically_le }\n\npub main {𝓁} : main-needs {𝓁}\nmain = record { returns = λ known. known.threshold.ensures.value }\n"
+      }
+    ]
+  },
+  {
+    "id": "broken",
+    "label": "Unapproved AxiomChoice",
+    "kind": "broken-proof",
+    "description": "Using `Prim.Axiom.ac` when only `Prim.Axiom.lem` is allowed causes `rattle theorem` to refuse the crate.",
+    "expectProveSuccess": false,
+    "files": [
+      {
+        "path": "src/main.rt",
+        "language": "rattle",
+        "content": "#![total]\n\nfn main() -> u8\n    ensures { 1 ≤ result }\n{\n    10\n}\n"
+      },
+      {
+        "path": "proofs/Lib.antt",
+        "language": "antt",
+        "content": "from RattleGenerated.Prelude use ThisTarget, ℕ, ◌≤◌\nmod proofs ⦃this_target : ThisTarget⦄ where\n\nfrom Prim.Axiom use ac\nfrom Rattle.axioms_demo.crate.needs use main-needs\n\n-- Attempts to sneak in Prim.Axiom.ac without --axiom Prim.Axiom.ac:\nsneaky = ac\n\npub main {𝓁} : main-needs {𝓁}\nmain = record { returns = λ _. omega }\n"
+      }
+    ]
+  }
+]

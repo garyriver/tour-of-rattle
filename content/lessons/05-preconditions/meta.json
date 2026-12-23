@@ -1,0 +1,11 @@
+{
+  "slug": "05-preconditions",
+  "module": "contracts",
+  "title": "Preconditions (requires) & Zero-Check Indexing",
+  "summary": "Shift bounds checks from runtime branches to compile-time caller obligations.",
+  "readingMinutes": 4,
+  "crateName": "preconditions",
+  "extraArgs": [],
+  "challengeTitle": "Call With an Out-of-Bounds Index",
+  "challengePrompt": "Select \"Out-of-Bounds Call\" to request index `4` on a 4-element slice (`0..3`). Rattle catches the violation at compile time in `main`."
+}

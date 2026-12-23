@@ -1,0 +1,17 @@
+// Lesson 01: Automatic memory-safety proof in the Rust dialect.
+#![dialect(Rust)]
+
+fn normalize(word: &str) -> String {
+    word.chars()
+        .filter(|c| c.is_alphabetic())
+        .collect::<String>()
+        .to_lowercase()
+}
+
+fn main() {
+    let words = ["Rattle!", "Rust-like", "Proved2026"];
+    for raw in words {
+        let clean = normalize(raw);
+        println!("{raw} -> {clean}");
+    }
+}

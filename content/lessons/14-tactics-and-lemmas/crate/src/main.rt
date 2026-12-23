@@ -1,0 +1,22 @@
+#![total]
+
+pub fn abs_diff(a: u32, b: u32) -> u32
+    ensures le { a ≤ b → result ≡ b - a }
+    ensures ge { b ≤ a → result ≡ a - b }
+{
+    if a < b { b - a } else { a - b }
+}
+
+pub fn double_small(n: u8) -> u16
+    ensures { result ≡ specs.twice (n as u16) }
+{
+    (n as u16) + (n as u16)
+}
+
+fn main() -> u8
+    ensures { result ≡ 25 }
+{
+    let d = abs_diff(15, 40) as u8;
+    let _two = double_small(10);
+    d
+}

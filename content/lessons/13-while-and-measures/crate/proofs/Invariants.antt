@@ -1,0 +1,11 @@
+from RattleGenerated.Prelude use Some, ThisTarget, length, ℕ, ◌-◌, ◌<◌, ◌≢◌
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.while_measures.crate.given use find-given
+from native.List use get_elem?
+
+abbrev pub find {𝓁} : find-given {𝓁, _}
+find = record {
+  loop-i = λ now. (j : ℕ) → j < now.i → get_elem? now.items.now j ≢ Some now.key;
+  loop-i-measure = λ now. length now.items - now.i;
+}

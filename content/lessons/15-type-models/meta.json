@@ -1,0 +1,11 @@
+{
+  "slug": "15-type-models",
+  "module": "systems",
+  "title": "Struct Invariants & Mathematical Models",
+  "summary": "Enforce data invariants with ghost fields and expose clean abstract values via impl Model.",
+  "readingMinutes": 5,
+  "crateName": "type_models",
+  "extraArgs": [],
+  "challengeTitle": "Construct an Odd Even",
+  "challengePrompt": "Select \"Broken Invariant (3)\" to construct `Even { n: 3 }`. Rattle generates `invariant_of-Even` requiring `3 % 2 ≡ 0` (`1 ≡ 0`) and rejects the build."
+}

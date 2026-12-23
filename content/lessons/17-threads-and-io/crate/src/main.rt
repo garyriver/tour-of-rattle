@@ -1,0 +1,18 @@
+#![dialect(Rust)]
+
+use std::lang::rust::native::sync::{Arc, Mutex};
+use std::lang::rust::native::thread;
+
+fn add_batch(counter: &Mutex<u32>) {
+    for _ in 0..100 {
+        let mut guard = counter.lock();
+        *guard += 1;
+    }
+}
+
+fn main() {
+    let count = Arc::new(Mutex::new(0));
+    let clone = count.clone();
+    thread::join(move || add_batch(&clone), || add_batch(&count));
+    println!("parallel total = {}", *count.lock());
+}

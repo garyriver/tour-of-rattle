@@ -1,0 +1,11 @@
+{
+  "slug": "06-borrows-in-contracts",
+  "module": "contracts",
+  "title": "Shared & Mutable Borrows (.now, .old, .new)",
+  "summary": "Describe how &mut references transform values from entry (.old) to borrow end (.new).",
+  "readingMinutes": 4,
+  "crateName": "borrows",
+  "extraArgs": [],
+  "challengeTitle": "Lose Money During a Transfer",
+  "challengePrompt": "Select \"Forgot Credit Bug\" to subtract `amount` from `from_acct` without adding it to `to_acct`. AnTT immediately flags the violated postcondition on `to_acct.new`."
+}

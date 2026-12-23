@@ -1,0 +1,11 @@
+{
+  "slug": "10-types-and-enums",
+  "module": "specs",
+  "title": "Enums, Constants & the Generated types Module",
+  "summary": "Reference Rattle enums and constants inside contracts via types.Variant and types.CONST.",
+  "readingMinutes": 4,
+  "crateName": "types_enums",
+  "extraArgs": [],
+  "challengeTitle": "Misuse Bool as a Proposition",
+  "challengePrompt": "Select \"Bool Type Error\" to write `ensures { is_paid(types.Pro) }` instead of `ensures { result ≡ true }`. AnTT distinguishes `Bool` values from `Type 0` propositions."
+}

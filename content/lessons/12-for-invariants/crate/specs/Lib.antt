@@ -1,0 +1,5 @@
+from RattleGenerated.Prelude use List, [], cond, eqb, ℕ, ◌+◌, ◌∷◌
+
+abbrev pub zeros : List ℕ → ℕ
+zeros [] = 0
+zeros (x ∷ rest) = cond (eqb x 0) 1 0 + zeros rest

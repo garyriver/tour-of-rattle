@@ -1,0 +1,11 @@
+{
+  "slug": "02-linear-types",
+  "module": "welcome",
+  "title": "Linear Types & Explicit Drop",
+  "summary": "Values in plain Rattle must be consumed unless their type implements Drop or Copy.",
+  "readingMinutes": 4,
+  "crateName": "linear_types",
+  "extraArgs": [],
+  "challengeTitle": "Forget to Consume a Linear Value",
+  "challengePrompt": "Select \"Dropped Linear Value\" to create a second `Ticket` and let it go out of scope without destructuring it or deriving `Drop`."
+}

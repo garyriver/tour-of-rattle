@@ -1,0 +1,40 @@
+[
+  {
+    "id": "verified",
+    "label": "Verified",
+    "kind": "verified",
+    "description": "Consumes the linear Ticket by destructuring its field and drops Receipt safely.",
+    "expectProveSuccess": true,
+    "files": [
+      {
+        "path": "src/main.rt",
+        "language": "rattle",
+        "content": "#![total]\n\n// Linear by default: callers MUST consume every Ticket.\nstruct Ticket {\n    seat: u8,\n}\n\n// Affine like Rust: #[derive(Drop)] lets Receipt go out of scope.\n#[derive(Drop)]\nstruct Receipt {\n    checked: bool,\n}\n\nfn redeem(ticket: Ticket) -> u8\n    ensures { result ≡ ticket.seat }\n{\n    let _receipt = Receipt { checked: true };\n    let Ticket { seat } = ticket;\n    seat\n}\n\nfn main() -> u8\n    ensures { result ≡ 12 }\n{\n    let boarding = Ticket { seat: 12 };\n    redeem(boarding)\n}\n"
+      },
+      {
+        "path": "proofs/Lib.antt",
+        "language": "antt",
+        "content": "pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+      }
+    ]
+  },
+  {
+    "id": "broken",
+    "label": "Dropped Linear Value",
+    "kind": "broken-code",
+    "description": "Lets a linear Ticket go out of scope without consuming it.",
+    "expectProveSuccess": false,
+    "files": [
+      {
+        "path": "src/main.rt",
+        "language": "rattle",
+        "content": "#![total]\n\nstruct Ticket {\n    seat: u8,\n}\n\nfn main() -> u8 {\n    let _unused = Ticket { seat: 9 };\n    0\n}\n"
+      },
+      {
+        "path": "proofs/Lib.antt",
+        "language": "antt",
+        "content": "pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+      }
+    ]
+  }
+]

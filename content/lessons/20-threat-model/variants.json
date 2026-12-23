@@ -1,0 +1,40 @@
+[
+  {
+    "id": "verified",
+    "label": "Verified",
+    "kind": "verified",
+    "description": "Portable across `usize_bits`, ghost-invariant checked, zero axioms, total NoIo verdict.",
+    "expectProveSuccess": true,
+    "files": [
+      {
+        "path": "src/main.rt",
+        "language": "rattle",
+        "content": "#![total]\n\nfn safe_add(a: usize, b: usize) -> usize\n    requires { a + b < 2 ^ usize_bits }\n    ensures { result ≡ a + b }\n{\n    a + b\n}\n\n#[derive(Drop)]\nstruct HalfWord {\n    value: usize,\n    ghost can_double: { 2 * value < 2 ^ usize_bits },\n}\n\nfn double(half: HalfWord) -> usize\n    ensures { result ≡ 2 * half.value }\n{\n    safe_add(half.value, half.value)\n}\n\npub const VERIFIED_OK: u8 = 6;\n\nfn main() -> u8\n    ensures { result ≡ types.VERIFIED_OK }\n{\n    let half = HalfWord { value: 21 };\n    if double(half) == 42 { VERIFIED_OK } else { 0 }\n}\n"
+      },
+      {
+        "path": "proofs/Lib.antt",
+        "language": "antt",
+        "content": "pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+      }
+    ]
+  },
+  {
+    "id": "broken",
+    "label": "Unconfined Leak Rejected",
+    "kind": "broken-code",
+    "description": "Calling an `#[unconfined]` function from a confined `#![total]` `main` is rejected.",
+    "expectProveSuccess": false,
+    "files": [
+      {
+        "path": "src/main.rt",
+        "language": "rattle",
+        "content": "#![total]\n\n#[unconfined]\nfn backdoor_effect() -> u8 {\n    6\n}\n\nfn main() -> u8\n    ensures { result ≡ 6 }\n{\n    // Rejected: confined total main cannot call #[unconfined]!\n    backdoor_effect()\n}\n"
+      },
+      {
+        "path": "proofs/Lib.antt",
+        "language": "antt",
+        "content": "pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+      }
+    ]
+  }
+]

@@ -1,0 +1,30 @@
+[
+  {
+    "id": "verified",
+    "label": "Verified",
+    "kind": "verified",
+    "description": "Two OS threads increment `Arc<Mutex<u32>>` 100 times each with verified data-race freedom.",
+    "expectProveSuccess": true,
+    "files": [
+      {
+        "path": "src/main.rt",
+        "language": "rattle",
+        "content": "#![dialect(Rust)]\n\nuse std::lang::rust::native::sync::{Arc, Mutex};\nuse std::lang::rust::native::thread;\n\nfn add_batch(counter: &Mutex<u32>) {\n    for _ in 0..100 {\n        let mut guard = counter.lock();\n        *guard += 1;\n    }\n}\n\nfn main() {\n    let count = Arc::new(Mutex::new(0));\n    let clone = count.clone();\n    thread::join(move || add_batch(&clone), || add_batch(&count));\n    println!(\"parallel total = {}\", *count.lock());\n}\n"
+      }
+    ]
+  },
+  {
+    "id": "broken",
+    "label": "Data Race Rejected",
+    "kind": "broken-code",
+    "description": "Capturing `&mut count` in two concurrent closures is rejected at compile time.",
+    "expectProveSuccess": false,
+    "files": [
+      {
+        "path": "src/main.rt",
+        "language": "rattle",
+        "content": "#![dialect(Rust)]\n\nuse std::lang::rust::native::thread;\n\nfn main() {\n    let mut count: u32 = 0;\n    // Illegal concurrent mutable aliasing:\n    thread::join(|| count += 1, || count += 1);\n    println!(\"{count}\");\n}\n"
+      }
+    ]
+  }
+]

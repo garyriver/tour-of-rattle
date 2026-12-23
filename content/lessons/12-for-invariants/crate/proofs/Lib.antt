@@ -1,0 +1,16 @@
+from RattleGenerated.Prelude use List, ThisTarget, [], length, refl, ℕ, ◌++◌, ◌+◌, ◌∷◌, ◌≡◌, ◌≤◌
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.for_invariants.specs use zeros
+from native.List use lengths
+
+pub zeros-bound : (xs : List ℕ) → zeros xs ≤ length xs
+zeros-bound [] = omega
+zeros-bound (x ∷ xs) = grind (zeros-bound xs)
+
+pub zeros-append : (xs ys : List ℕ) → zeros (xs ++ ys) ≡ zeros xs + zeros ys
+zeros-append [] _ = omega
+zeros-append (x ∷ xs) ys = grind (zeros-append xs ys)
+
+pub ruleset default_tactic = (auto, lengths, zeros-bound, zeros-append)

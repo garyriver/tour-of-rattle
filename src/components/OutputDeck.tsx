@@ -1,0 +1,271 @@
+import { useState } from 'react';
+import {
+  AlertTriangle,
+  Check,
+  CheckCircle2,
+  Copy,
+  Cpu,
+  FileWarning,
+  Terminal,
+  XCircle,
+} from 'lucide-react';
+import type { RunExecutionResult } from '../services/runnerClient.ts';
+
+type DeckTab = 'verdict' | 'diagnostics' | 'output' | 'asm';
+
+interface OutputDeckProps {
+  execution: RunExecutionResult;
+  onJumpToLocation: (file: string, line: number) => void;
+}
+
+export function OutputDeck({ execution, onJumpToLocation }: OutputDeckProps) {
+  const [activeTab, setActiveTab] = useState<DeckTab>('verdict');
+  const [copied, setCopied] = useState(false);
+
+  const { snapshot, isCustomEdit, cliCommand } = execution;
+  const { verdict, openGoals, diagnostics, stdout, returnStatus, assembly, durationMs } = snapshot;
+
+  const isWeakWarning =
+    snapshot.passed &&
+    (snapshot.variantId === 'weak' || verdict.guarantee.toLowerCase().includes('warning'));
+
+  let bannerClass = 'status-proved';
+  let statusTitle = 'VERDICT: PROVED';
+  let StatusIcon = CheckCircle2;
+
+  if (isCustomEdit) {
+    bannerClass = 'status-custom';
+    statusTitle = 'CUSTOM EDIT — LOCAL X86-64 VERIFICATION';
+    StatusIcon = AlertTriangle;
+  } else if (!snapshot.passed) {
+    bannerClass = 'status-failed';
+    statusTitle = 'VERIFICATION FAILED — NO BINARY EMITTED';
+    StatusIcon = XCircle;
+  } else if (isWeakWarning) {
+    bannerClass = 'status-warning';
+    statusTitle = 'VERDICT: PROVED (UNDER-SPECIFIED CONTRACT)';
+    StatusIcon = AlertTriangle;
+  } else if (verdict.axioms.length > 0) {
+    bannerClass = 'status-warning';
+    statusTitle = `VERDICT: PROVED (${verdict.axioms.length} AXIOM)`;
+    StatusIcon = CheckCircle2;
+  }
+
+  const copyCommand = async () => {
+    try {
+      await navigator.clipboard?.writeText(cliCommand);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // ignore clipboard restrictions
+    }
+  };
+
+  return (
+    <section className="output-deck" aria-label="Verification results and output">
+      <div className={`deck-banner ${bannerClass}`}>
+        <div className="deck-banner-left">
+          <StatusIcon size={17} />
+          <strong>{statusTitle}</strong>
+          {durationMs > 0 && <span className="deck-meta">{(durationMs / 1000).toFixed(2)}s</span>}
+          {returnStatus !== null && (
+            <span className="deck-meta">exit status: {returnStatus}</span>
+          )}
+        </div>
+        <div className="deck-banner-right">
+          {snapshot.verifiedByCi ? (
+            <span className="ci-badge verified">x86-64 CI Verified</span>
+          ) : (
+            <span className="ci-badge preset">Recorded Rattle Snapshot</span>
+          )}
+        </div>
+      </div>
+
+      <div className="deck-tabs" role="tablist">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'verdict'}
+          className={`deck-tab ${activeTab === 'verdict' ? 'active' : ''}`}
+          onClick={() => setActiveTab('verdict')}
+        >
+          <span>Verdict &amp; Goals</span>
+          {openGoals.length > 0 && <span className="tab-count danger">{openGoals.length}</span>}
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'diagnostics'}
+          className={`deck-tab ${activeTab === 'diagnostics' ? 'active' : ''}`}
+          onClick={() => setActiveTab('diagnostics')}
+        >
+          <FileWarning size={13} />
+          <span>Diagnostics</span>
+          {diagnostics.length > 0 && (
+            <span className={`tab-count ${snapshot.passed ? 'neutral' : 'danger'}`}>
+              {diagnostics.length}
+            </span>
+          )}
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'output'}
+          className={`deck-tab ${activeTab === 'output' ? 'active' : ''}`}
+          onClick={() => setActiveTab('output')}
+        >
+          <Terminal size={13} />
+          <span>Output</span>
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'asm'}
+          className={`deck-tab ${activeTab === 'asm' ? 'active' : ''}`}
+          onClick={() => setActiveTab('asm')}
+        >
+          <Cpu size={13} />
+          <span>x86-64 O3 ASM &amp; CLI</span>
+        </button>
+      </div>
+
+      <div className="deck-body">
+        {activeTab === 'verdict' && (
+          <div className="verdict-view">
+            <div className="verdict-summary-grid">
+              <div className="verdict-kv">
+                <span className="kv-label">Guarantee</span>
+                <span className="kv-val">{verdict.guarantee}</span>
+              </div>
+              <div className="verdict-badges">
+                <span className={`prop-chip ${verdict.total ? 'on' : 'off'}`}>
+                  total: {verdict.total ? 'yes' : 'no'}
+                </span>
+                <span className={`prop-chip ${verdict.neverPanics ? 'on' : 'off'}`}>
+                  never_panics: {verdict.neverPanics ? 'yes' : 'no'}
+                </span>
+                <span className="prop-chip neutral">io: {verdict.ioPolicy}</span>
+                <span className={`prop-chip ${verdict.axioms.length === 0 ? 'on' : 'warn'}`}>
+                  axioms: {verdict.axioms.length === 0 ? 'none (0)' : verdict.axioms.join(', ')}
+                </span>
+              </div>
+            </div>
+
+            {openGoals.length > 0 ? (
+              <div className="goals-section">
+                <h4>Open AnTT Proof Goals ({openGoals.length})</h4>
+                {openGoals.map((goal) => (
+                  <div key={goal.name} className="goal-card">
+                    <div className="goal-card-header">
+                      <code>{goal.name}</code>
+                      {goal.location && (
+                        <button
+                          type="button"
+                          className="loc-link"
+                          onClick={() => {
+                            const [file, lineStr] = goal.location!.split(':');
+                            onJumpToLocation(file, Number(lineStr) || 1);
+                          }}
+                        >
+                          {goal.location}
+                        </button>
+                      )}
+                    </div>
+                    {goal.context.length > 0 && (
+                      <pre className="goal-context">{goal.context.join('\n')}</pre>
+                    )}
+                    <div className="goal-turnstile">
+                      <span className="turnstile-sym">⊢</span>
+                      <code>{goal.target}</code>
+                    </div>
+                    {goal.hint && <p className="goal-hint">Hint: {goal.hint}</p>}
+                  </div>
+                ))}
+              </div>
+            ) : snapshot.passed ? (
+              <p className="all-closed-note">
+                All MIR proof obligations and contract clauses discharged (0 open goals).
+              </p>
+            ) : (
+              <pre className="raw-log-box">{snapshot.rawLog}</pre>
+            )}
+          </div>
+        )}
+
+        {activeTab === 'diagnostics' && (
+          <div className="diagnostics-view">
+            {diagnostics.length === 0 ? (
+              <p className="empty-state">No compiler or prover diagnostics.</p>
+            ) : (
+              <ul className="diag-list">
+                {diagnostics.map((d, idx) => (
+                  <li key={`${d.file}-${d.line}-${idx}`} className={`diag-item sev-${d.severity}`}>
+                    <button
+                      type="button"
+                      className="diag-loc"
+                      onClick={() => onJumpToLocation(d.file, d.line)}
+                    >
+                      {d.file}:{d.line}
+                    </button>
+                    <span className="diag-sev">{d.severity}</span>
+                    <span className="diag-msg">{d.message}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+
+        {activeTab === 'output' && (
+          <div className="output-view">
+            {!snapshot.passed ? (
+              <p className="empty-state">
+                No executable was produced because proof or compilation failed.
+              </p>
+            ) : (
+              <>
+                {stdout ? (
+                  <pre className="stdout-box">{stdout}</pre>
+                ) : (
+                  <p className="empty-state">
+                    Program made no system calls (`NoIo`) and wrote 0 bytes to stdout.
+                  </p>
+                )}
+                <div className="exit-code-pill">
+                  Process returned status: <code>{returnStatus ?? 0}</code>
+                </div>
+              </>
+            )}
+          </div>
+        )}
+
+        {activeTab === 'asm' && (
+          <div className="asm-view">
+            <div className="cli-box">
+              <div className="cli-box-header">
+                <span>Verify &amp; run this crate locally on x86-64 Linux:</span>
+                <button type="button" className="copy-btn" onClick={copyCommand}>
+                  {copied ? <Check size={13} /> : <Copy size={13} />}
+                  <span>{copied ? 'Copied' : 'Copy'}</span>
+                </button>
+              </div>
+              <code>{cliCommand}</code>
+            </div>
+
+            {assembly ? (
+              <div className="asm-block">
+                <h4>Verified x86-64 -O3 Disassembly (Intel Syntax)</h4>
+                <pre>{assembly}</pre>
+              </div>
+            ) : (
+              <pre className="raw-log-box">{snapshot.rawLog}</pre>
+            )}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

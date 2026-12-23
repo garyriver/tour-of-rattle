@@ -1,0 +1,6 @@
+from RattleGenerated.Prelude use
+    List, [], cond, ltb, ℕ, ◌++◌, ◌∷◌
+
+abbrev pub below : ℕ → List ℕ → List ℕ
+below _ [] = []
+below limit (x ∷ rest) = cond (ltb x limit) [ x ] [] ++ below limit rest

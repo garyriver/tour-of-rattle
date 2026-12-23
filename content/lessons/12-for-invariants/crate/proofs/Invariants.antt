@@ -1,0 +1,12 @@
+from RattleGenerated.Prelude use List, ThisTarget, length, ℕ, ◌+◌, ◌≡◌, ◌≤◌
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.for_invariants.crate.given use count_zeros-given
+from Rattle.for_invariants.specs use zeros
+
+abbrev pub count_zeros {𝓁} : count_zeros-given {𝓁, _}
+count_zeros = record {
+  loop-x = λ now.
+    (now.count + zeros now.x-iterator ≡ zeros now.items.now)
+    × (zeros now.items.now ≤ length now.items.now);
+}

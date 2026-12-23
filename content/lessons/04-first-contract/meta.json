@@ -1,0 +1,11 @@
+{
+  "slug": "04-first-contract",
+  "module": "contracts",
+  "title": "Your First Contract (ensures & #[total])",
+  "summary": "State what a function guarantees in AnTT and prove it across every control-flow branch.",
+  "readingMinutes": 4,
+  "crateName": "first_contract",
+  "extraArgs": [],
+  "challengeTitle": "Introduce an Off-By-Direction Bug",
+  "challengePrompt": "Select \"Wrong Branch Bug\" (returning `x` when `x < y`). Notice that AnTT rejects the proof in `proofs/Lib.antt` because `x` does not equal `cond (ltb x y) y x`."
+}

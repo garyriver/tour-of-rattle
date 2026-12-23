@@ -1,0 +1,16 @@
+from RattleGenerated.Prelude use ThisTarget, ℕ, ◌≤◌
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Prim.Axiom use lem
+from Rattle.axioms_demo.crate.needs use main-needs, threshold-needs
+from native.Bridge use le_prop
+
+-- Uses Law of Excluded Middle (Prim.Axiom.lem), which the Verdict records!
+classically_le : 1 ≤ 10
+classically_le = elim (lem (1 ≤ 10) le_prop) [ yes holds ↦ holds | no _ ↦ omega ]
+
+pub threshold {𝓁} : threshold-needs {𝓁}
+threshold = record { returns = λ _. classically_le }
+
+pub main {𝓁} : main-needs {𝓁}
+main = record { returns = λ known. known.threshold.ensures.value }

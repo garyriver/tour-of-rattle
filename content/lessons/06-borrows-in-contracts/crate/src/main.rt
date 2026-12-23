@@ -1,0 +1,21 @@
+#![total]
+
+pub fn transfer(from_acct: &mut u64, to_acct: &mut u64, amount: u64)
+    requires { (amount ≤ from_acct.old) × (to_acct.old + amount < 1_000_000) }
+    ensures {
+        (from_acct.new ≡ from_acct.old - amount)
+        × (to_acct.new ≡ to_acct.old + amount)
+    }
+{
+    *from_acct -= amount;
+    *to_acct += amount;
+}
+
+fn main() -> u8
+    ensures { result ≡ 80 }
+{
+    let mut alice: u64 = 70;
+    let mut bob: u64 = 50;
+    transfer(&mut alice, &mut bob, 30);
+    bob as u8
+}

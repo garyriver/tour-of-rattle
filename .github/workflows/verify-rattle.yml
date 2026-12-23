@@ -1,0 +1,48 @@
+name: Verify Rattle Crates
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  prove-lessons:
+    name: Prove 20 Lessons & Variants (x86-64 Rattle)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rattle 3237c1496 (SHA-256 pinned)
+        uses: mikamika06/rattleup@v1
+        with:
+          components: compiler
+          version: 3237c1496
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install Node dependencies
+        run: pnpm install --no-frozen-lockfile
+
+      - name: Prove all verified crates and confirm broken variants fail
+        run: bash scripts/verify-crates.sh --capture-snapshots
+
+      - name: Run test suite and build check
+        run: |
+          pnpm test
+          pnpm build
+
+      - name: Upload x86-64 verification snapshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: rattle-x86_64-snapshots
+          path: content/snapshots/

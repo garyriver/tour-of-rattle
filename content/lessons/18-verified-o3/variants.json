@@ -1,0 +1,40 @@
+[
+  {
+    "id": "verified",
+    "label": "Verified (-O3)",
+    "kind": "verified",
+    "description": "Compiles `dot4` at `-O3` with all 8 bounds checks proved away and verified down to x86-64 machine bytes.",
+    "expectProveSuccess": true,
+    "files": [
+      {
+        "path": "src/main.rt",
+        "language": "rattle",
+        "content": "#![targets(\"x86_64-linux\")]\n#![total]\n\n#[inline(never)]\npub fn dot4(a: &[u8], b: &[u8]) -> u64\n    requires { (4 ≤ length a.now) × (4 ≤ length b.now) }\n{\n    (a[0] as u64) * (b[0] as u64)\n        + (a[1] as u64) * (b[1] as u64)\n        + (a[2] as u64) * (b[2] as u64)\n        + (a[3] as u64) * (b[3] as u64)\n}\n\nfn main() -> u8\n    ensures { result ≤ 255 }\n{\n    let x = [2u8, 3, 4, 5];\n    let y = [10u8, 10, 10, 10];\n    let sum = dot4(&x, &y);\n    if sum < 256 { sum as u8 } else { 255 }\n}\n"
+      },
+      {
+        "path": "proofs/Lib.antt",
+        "language": "antt",
+        "content": "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\n\nfrom Rattle.core.specs.Lemmas.Auto use auto\nfrom native.List use elements, lengths\n\npub ruleset default_tactic = (auto, elements, lengths)\n"
+      }
+    ]
+  },
+  {
+    "id": "broken",
+    "label": "Missing Slice Bounds",
+    "kind": "broken-proof",
+    "description": "Without `4 ≤ length a.now`, indexing `a[0]..a[3]` fails proof verification.",
+    "expectProveSuccess": false,
+    "files": [
+      {
+        "path": "src/main.rt",
+        "language": "rattle",
+        "content": "#![targets(\"x86_64-linux\")]\n#![total]\n\npub fn dot4(a: &[u8], b: &[u8]) -> u64 {\n    // Missing requires: a or b could be empty!\n    (a[0] as u64) * (b[0] as u64)\n        + (a[1] as u64) * (b[1] as u64)\n        + (a[2] as u64) * (b[2] as u64)\n        + (a[3] as u64) * (b[3] as u64)\n}\n\nfn main() -> u8 {\n    0\n}\n"
+      },
+      {
+        "path": "proofs/Lib.antt",
+        "language": "antt",
+        "content": "pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+      }
+    ]
+  }
+]

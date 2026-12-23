@@ -1,0 +1,11 @@
+{
+  "slug": "09-recursive-specs",
+  "module": "specs",
+  "title": "Recursive List Models in AnTT",
+  "summary": "Model imperative Vec and slice code with clean recursive functions over List ℕ.",
+  "readingMinutes": 5,
+  "crateName": "sift",
+  "extraArgs": [],
+  "challengeTitle": "Mismatch <= vs < Between Code and Spec",
+  "challengePrompt": "Select \"Off-By-One Filter Bug\" to change `if x < limit` to `if x <= limit` while `specs.below` uses strict `ltb x limit`. Watch the loop preservation goal catch `x == limit`."
+}

@@ -1,0 +1,60 @@
+[
+  {
+    "id": "verified",
+    "label": "Verified",
+    "kind": "verified",
+    "description": "Relates `count + zeros x-iterator` to `zeros items.now` and bounds `count` against `usize` overflow.",
+    "expectProveSuccess": true,
+    "files": [
+      {
+        "path": "src/main.rt",
+        "language": "rattle",
+        "content": "#![targets(\"x86_64-linux\")]\n#![total]\n\npub fn count_zeros(items: &[u8]) -> usize\n    ensures { result ≡ specs.zeros items.now }\n{\n    let mut count: usize = 0;\n    for &x in items {\n        if x == 0 {\n            count += 1;\n        }\n    }\n    count\n}\n\nfn main() -> u8\n    ensures { result ≡ 3 }\n{\n    let data = [0u8, 5, 0, 9, 0];\n    count_zeros(&data) as u8\n}\n"
+      },
+      {
+        "path": "specs/Lib.antt",
+        "language": "antt",
+        "content": "from RattleGenerated.Prelude use List, [], cond, eqb, ℕ, ◌+◌, ◌∷◌\n\nabbrev pub zeros : List ℕ → ℕ\nzeros [] = 0\nzeros (x ∷ rest) = cond (eqb x 0) 1 0 + zeros rest\n"
+      },
+      {
+        "path": "proofs/Invariants.antt",
+        "language": "antt",
+        "content": "from RattleGenerated.Prelude use List, ThisTarget, length, ℕ, ◌+◌, ◌×◌, ◌≡◌, ◌≤◌\nmod invariants ⦃this_target : ThisTarget⦄ where\n\nfrom Rattle.for_invariants.crate.given use count_zeros-given\nfrom Rattle.for_invariants.specs use zeros\n\nabbrev pub count_zeros {𝓁} : count_zeros-given {𝓁, _}\ncount_zeros = record {\n  loop-x = λ now.\n    (now.count + zeros now.x-iterator ≡ zeros now.items.now)\n    × (zeros now.items.now ≤ length now.items.now);\n}\n"
+      },
+      {
+        "path": "proofs/Lib.antt",
+        "language": "antt",
+        "content": "from RattleGenerated.Prelude use List, ThisTarget, [], length, refl, ℕ, ◌++◌, ◌+◌, ◌∷◌, ◌≡◌, ◌≤◌\nmod proofs ⦃this_target : ThisTarget⦄ where\n\nfrom Rattle.core.specs.Lemmas.Auto use auto\nfrom Rattle.for_invariants.specs use zeros\nfrom native.List use lengths\n\npub zeros-bound : (xs : List ℕ) → zeros xs ≤ length xs\nzeros-bound [] = omega\nzeros-bound (x ∷ xs) = grind (zeros-bound xs)\n\npub zeros-append : (xs ys : List ℕ) → zeros (xs ++ ys) ≡ zeros xs + zeros ys\nzeros-append [] _ = omega\nzeros-append (x ∷ xs) ys = grind (zeros-append xs ys)\n\npub ruleset default_tactic = (auto, lengths, zeros-bound, zeros-append)\n"
+      }
+    ]
+  },
+  {
+    "id": "broken",
+    "label": "Weak Invariant",
+    "kind": "broken-proof",
+    "description": "Bounding `count ≤ length items` forgets exact count, leaving both overflow and return goals open.",
+    "expectProveSuccess": false,
+    "files": [
+      {
+        "path": "src/main.rt",
+        "language": "rattle",
+        "content": "#![targets(\"x86_64-linux\")]\n#![total]\n\npub fn count_zeros(items: &[u8]) -> usize\n    ensures { result ≡ specs.zeros items.now }\n{\n    let mut count: usize = 0;\n    for &x in items {\n        if x == 0 {\n            count += 1;\n        }\n    }\n    count\n}\n\nfn main() -> u8 {\n    let data = [0u8, 5, 0, 9, 0];\n    count_zeros(&data) as u8\n}\n"
+      },
+      {
+        "path": "specs/Lib.antt",
+        "language": "antt",
+        "content": "from RattleGenerated.Prelude use List, [], cond, eqb, ℕ, ◌+◌, ◌∷◌\n\nabbrev pub zeros : List ℕ → ℕ\nzeros [] = 0\nzeros (x ∷ rest) = cond (eqb x 0) 1 0 + zeros rest\n"
+      },
+      {
+        "path": "proofs/Invariants.antt",
+        "language": "antt",
+        "content": "from RattleGenerated.Prelude use List, ThisTarget, length, ℕ, ◌≤◌\nmod invariants ⦃this_target : ThisTarget⦄ where\n\nfrom Rattle.for_invariants.crate.given use count_zeros-given\n\nabbrev pub count_zeros {𝓁} : count_zeros-given {𝓁, _}\ncount_zeros = record {\n  loop-x = λ now. now.count ≤ length now.items.now;\n}\n"
+      },
+      {
+        "path": "proofs/Lib.antt",
+        "language": "antt",
+        "content": "pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+      }
+    ]
+  }
+]

@@ -1,0 +1,19 @@
+#![total]
+
+fn midpoint(a: u8, b: u8) -> u8
+    ensures { result * 2 ≤ a + b }
+{
+    ((a as u16 + b as u16) / 2) as u8
+}
+
+fn head_or_zero(items: &[u8]) -> u8 {
+    if items.len() == 0 { 0 } else { items[0] }
+}
+
+fn main() -> u8
+    ensures { result ≡ 150 }
+{
+    let sample = [100u8, 200u8];
+    let first = head_or_zero(&sample);
+    midpoint(first, 200)
+}

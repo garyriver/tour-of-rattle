@@ -1,0 +1,59 @@
+[
+  {
+    "id": "verified",
+    "label": "Verified (Exact Spec)",
+    "kind": "verified",
+    "description": "Exact contract `result ≡ paid - price` paired with `paid - price`.",
+    "expectProveSuccess": true,
+    "files": [
+      {
+        "path": "src/main.rt",
+        "language": "rattle",
+        "content": "#![total]\n\npub fn change_due(paid: u32, price: u32) -> u32\n    requires { price ≤ paid }\n    ensures { result ≡ paid - price }\n{\n    paid - price\n}\n\nfn main() -> u8\n    ensures { result ≡ 30 }\n{\n    change_due(100, 70) as u8\n}\n"
+      },
+      {
+        "path": "proofs/Lib.antt",
+        "language": "antt",
+        "content": "pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+      }
+    ]
+  },
+  {
+    "id": "weak",
+    "label": "Weak Contract Loophole",
+    "kind": "weak-contract",
+    "description": "Buggy body returns 0, yet `result ≤ paid` still proves! Shows why specs need review.",
+    "expectProveSuccess": true,
+    "files": [
+      {
+        "path": "src/main.rt",
+        "language": "rattle",
+        "content": "#![total]\n\n// WARNING: Weak contract! Returning 0 satisfies 0 <= paid.\npub fn change_due(paid: u32, _price: u32) -> u32\n    ensures { result ≤ paid }\n{\n    0\n}\n\nfn main() -> u8\n    ensures { result ≤ 100 }\n{\n    change_due(100, 70) as u8\n}\n"
+      },
+      {
+        "path": "proofs/Lib.antt",
+        "language": "antt",
+        "content": "pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+      }
+    ]
+  },
+  {
+    "id": "broken",
+    "label": "Strong Contract Catches Bug",
+    "kind": "broken-code",
+    "description": "With `result ≡ paid - price`, returning 0 is immediately rejected by AnTT.",
+    "expectProveSuccess": false,
+    "files": [
+      {
+        "path": "src/main.rt",
+        "language": "rattle",
+        "content": "#![total]\n\npub fn change_due(paid: u32, price: u32) -> u32\n    requires { price ≤ paid }\n    ensures { result ≡ paid - price }\n{\n    // Buggy body under a strong contract:\n    0\n}\n\nfn main() -> u8 {\n    change_due(100, 70) as u8\n}\n"
+      },
+      {
+        "path": "proofs/Lib.antt",
+        "language": "antt",
+        "content": "pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+      }
+    ]
+  }
+]

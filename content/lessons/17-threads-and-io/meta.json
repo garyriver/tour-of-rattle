@@ -1,0 +1,11 @@
+{
+  "slug": "17-threads-and-io",
+  "module": "systems",
+  "title": "Concurrency, Locks & System-Call Contracts",
+  "summary": "Coordinate OS threads with Arc<Mutex<T>> and understand leveled deadlock-free locks vs unconfined I/O.",
+  "readingMinutes": 5,
+  "crateName": "threads_io",
+  "extraArgs": [],
+  "challengeTitle": "Alias a Mutable Counter Across Threads Without a Mutex",
+  "challengePrompt": "Select \"Data Race Rejected\" to attempt sharing `&mut u32` across both arms of `thread::join` without synchronization. Rattle’s Polonius-based borrow checker rejects the second mutable borrow."
+}

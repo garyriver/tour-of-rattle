@@ -1,0 +1,11 @@
+{
+  "slug": "07-weak-contracts",
+  "module": "contracts",
+  "title": "Weak Contracts vs Exact Specifications",
+  "summary": "A proof is only as strong as the contract it checks—always verify that a broken body fails.",
+  "readingMinutes": 5,
+  "crateName": "weak_contracts",
+  "extraArgs": [],
+  "challengeTitle": "Compare Weak Loophole vs Strong Rejection",
+  "challengePrompt": "Try \"Weak Contract Loophole\" first (notice that returning `0` STILL proves!), then switch to \"Strong Contract Catches Bug\" to see `result ≡ paid - price` reject `0`."
+}

@@ -1,0 +1,50 @@
+[
+  {
+    "id": "verified",
+    "label": "Verified",
+    "kind": "verified",
+    "description": "Splits on if-x-y.branch and discharges both arms with grind_qf.",
+    "expectProveSuccess": true,
+    "files": [
+      {
+        "path": "src/main.rt",
+        "language": "rattle",
+        "content": "#![total]\n\n#[inline]\npub fn max(x: u8, y: u8) -> u8\n    ensures { result ≡ specs.larger x y }\n{\n    if x < y { y } else { x }\n}\n\nfn main() -> u8\n    ensures { result ≡ 42 }\n{\n    max(17, 42)\n}\n"
+      },
+      {
+        "path": "specs/Lib.antt",
+        "language": "antt",
+        "content": "from Prim.Native.Nat use ℕ\nfrom native.Bool use ltb\nfrom std.Bool use cond\n\nabbrev pub larger : ℕ → ℕ → ℕ\nlarger x y = cond (ltb x y) y x\n"
+      },
+      {
+        "path": "proofs/Lib.antt",
+        "language": "antt",
+        "content": "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\n\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\nuse Rattle.first_contract.crate.needs as needs\nfrom std.Logic use inl, inr\n\npub max {𝓁} : needs.max-needs {𝓁}\nmax = record {\n  returns = λ known. elim known.if-x-y.branch [ inl way ↦ grind_qf | inr way ↦ grind_qf ];\n}\n"
+      }
+    ]
+  },
+  {
+    "id": "broken",
+    "label": "Wrong Branch Bug",
+    "kind": "broken-code",
+    "description": "Returns the smaller number when x < y, causing grind_qf to reject the returns goal.",
+    "expectProveSuccess": false,
+    "files": [
+      {
+        "path": "src/main.rt",
+        "language": "rattle",
+        "content": "#![total]\n\n#[inline]\npub fn max(x: u8, y: u8) -> u8\n    ensures { result ≡ specs.larger x y }\n{\n    // Bug: returns x instead of y when x < y!\n    if x < y { x } else { y }\n}\n\nfn main() -> u8\n    ensures { result ≡ 42 }\n{\n    max(17, 42)\n}\n"
+      },
+      {
+        "path": "specs/Lib.antt",
+        "language": "antt",
+        "content": "from Prim.Native.Nat use ℕ\nfrom native.Bool use ltb\nfrom std.Bool use cond\n\nabbrev pub larger : ℕ → ℕ → ℕ\nlarger x y = cond (ltb x y) y x\n"
+      },
+      {
+        "path": "proofs/Lib.antt",
+        "language": "antt",
+        "content": "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\n\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\nuse Rattle.first_contract.crate.needs as needs\nfrom std.Logic use inl, inr\n\npub max {𝓁} : needs.max-needs {𝓁}\nmax = record {\n  returns = λ known. elim known.if-x-y.branch [ inl way ↦ grind_qf | inr way ↦ grind_qf ];\n}\n"
+      }
+    ]
+  }
+]

@@ -1,0 +1,66 @@
+{
+  "verified": {
+    "variantId": "verified",
+    "label": "Verified",
+    "mode": "proved",
+    "passed": true,
+    "exitCode": 0,
+    "durationMs": 3100,
+    "verdict": {
+      "status": "proved",
+      "guarantee": "total, never_panics, NoIo, status ≡ 30",
+      "total": true,
+      "neverPanics": true,
+      "ioPolicy": "NoIo",
+      "axioms": []
+    },
+    "openGoals": [],
+    "diagnostics": [],
+    "stdout": "",
+    "returnStatus": 30,
+    "assembly": "",
+    "rawLog": "rattle verdict: proved (exit status 30)",
+    "verifiedByCi": false
+  },
+  "broken": {
+    "variantId": "broken",
+    "label": "Out-of-Bounds Call",
+    "mode": "proved",
+    "passed": false,
+    "exitCode": 1,
+    "durationMs": 1800,
+    "verdict": {
+      "status": "failed",
+      "guarantee": "Caller precondition violated",
+      "total": false,
+      "neverPanics": false,
+      "ioPolicy": "NoIo",
+      "axioms": []
+    },
+    "openGoals": [
+      {
+        "name": "main-at_checked-requires-goal",
+        "location": "src/main.rt:16:5",
+        "context": [
+          "table : List ℕ",
+          "table ≡ [10, 20, 30, 40]"
+        ],
+        "target": "4 < 4",
+        "hint": "Precondition `index < length items.now` evaluates to `4 < 4`, which is false."
+      }
+    ],
+    "diagnostics": [
+      {
+        "severity": "error",
+        "file": "src/main.rt",
+        "line": 16,
+        "message": "unproved goal `main-at_checked-requires`: cannot prove `4 < length [10, 20, 30, 40]`"
+      }
+    ],
+    "stdout": "",
+    "returnStatus": null,
+    "assembly": "",
+    "rawLog": "error: open goal main-at_checked-requires: 4 < 4",
+    "verifiedByCi": false
+  }
+}

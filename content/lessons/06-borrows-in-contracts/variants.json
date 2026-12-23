@@ -1,0 +1,40 @@
+[
+  {
+    "id": "verified",
+    "label": "Verified",
+    "kind": "verified",
+    "description": "Debits alice by 30 and credits bob by 30, preserving total funds.",
+    "expectProveSuccess": true,
+    "files": [
+      {
+        "path": "src/main.rt",
+        "language": "rattle",
+        "content": "#![total]\n\npub fn transfer(from_acct: &mut u64, to_acct: &mut u64, amount: u64)\n    requires { (amount ≤ from_acct.old) × (to_acct.old + amount < 1_000_000) }\n    ensures {\n        (from_acct.new ≡ from_acct.old - amount)\n        × (to_acct.new ≡ to_acct.old + amount)\n    }\n{\n    *from_acct -= amount;\n    *to_acct += amount;\n}\n\nfn main() -> u8\n    ensures { result ≡ 80 }\n{\n    let mut alice: u64 = 70;\n    let mut bob: u64 = 50;\n    transfer(&mut alice, &mut bob, 30);\n    bob as u8\n}\n"
+      },
+      {
+        "path": "proofs/Lib.antt",
+        "language": "antt",
+        "content": "pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+      }
+    ]
+  },
+  {
+    "id": "broken",
+    "label": "Forgot Credit Bug",
+    "kind": "broken-code",
+    "description": "Debits source without crediting destination, failing transfer-returns.",
+    "expectProveSuccess": false,
+    "files": [
+      {
+        "path": "src/main.rt",
+        "language": "rattle",
+        "content": "#![total]\n\npub fn transfer(from_acct: &mut u64, to_acct: &mut u64, amount: u64)\n    requires { (amount ≤ from_acct.old) × (to_acct.old + amount < 1_000_000) }\n    ensures {\n        (from_acct.new ≡ from_acct.old - amount)\n        × (to_acct.new ≡ to_acct.old + amount)\n    }\n{\n    *from_acct -= amount;\n    // Bug: forgot *to_acct += amount;\n    let _ = to_acct;\n}\n\nfn main() -> u8 {\n    let mut alice: u64 = 70;\n    let mut bob: u64 = 50;\n    transfer(&mut alice, &mut bob, 30);\n    bob as u8\n}\n"
+      },
+      {
+        "path": "proofs/Lib.antt",
+        "language": "antt",
+        "content": "pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+      }
+    ]
+  }
+]

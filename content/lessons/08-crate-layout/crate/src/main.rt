@@ -1,0 +1,13 @@
+#![total]
+
+pub fn clamp_u8(val: u8, limit: u8) -> u8
+    ensures { result ≡ specs.clamp_hi val limit }
+{
+    if limit < val { limit } else { val }
+}
+
+fn main() -> u8
+    ensures { result ≡ 50 }
+{
+    clamp_u8(120, 50)
+}

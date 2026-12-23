@@ -1,0 +1,11 @@
+{
+  "slug": "03-operators-are-goals",
+  "module": "welcome",
+  "title": "Operators Are Proof Obligations",
+  "summary": "In plain Rattle, +, -, /, [i], and as do not check bounds at runtime—you prove they never fail.",
+  "readingMinutes": 4,
+  "crateName": "safe_ops",
+  "extraArgs": [],
+  "challengeTitle": "Trigger an Integer Overflow Obligation",
+  "challengePrompt": "Switch to \"Overflow Bug\" to compute `(a + b) / 2` directly in `u8`. When `a = 200` and `b = 200`, `a + b` overflows `u8`, so Rattle refuses to compile the binary."
+}

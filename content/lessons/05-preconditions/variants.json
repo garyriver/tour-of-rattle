@@ -1,0 +1,40 @@
+[
+  {
+    "id": "verified",
+    "label": "Verified",
+    "kind": "verified",
+    "description": "Caller proves 2 < 4; callee indexes without a runtime bounds check.",
+    "expectProveSuccess": true,
+    "files": [
+      {
+        "path": "src/main.rt",
+        "language": "rattle",
+        "content": "#![targets(\"x86_64-linux\")]\n#![total]\n\nghost { from native.List use get_elem? };\n\npub fn at_checked(items: &[u8], index: usize) -> u8\n    requires { index < length items.now }\n    ensures { get_elem? items.now index ≡ Some result }\n{\n    items[index]\n}\n\nfn main() -> u8\n    ensures { result ≡ 30 }\n{\n    let table = [10u8, 20, 30, 40];\n    at_checked(&table, 2)\n}\n"
+      },
+      {
+        "path": "proofs/Lib.antt",
+        "language": "antt",
+        "content": "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\n\nfrom Rattle.core.specs.Lemmas.Auto use auto\nfrom Rattle.core.specs.Lemmas.Unsafe.Elements use at_bound\nfrom native.List use elements, lengths\n\npub ruleset default_tactic = (auto, elements, lengths, at_bound)\n"
+      }
+    ]
+  },
+  {
+    "id": "broken",
+    "label": "Out-of-Bounds Call",
+    "kind": "broken-proof",
+    "description": "Passing index 4 on a 4-element array fails main-at_checked-requires.",
+    "expectProveSuccess": false,
+    "files": [
+      {
+        "path": "src/main.rt",
+        "language": "rattle",
+        "content": "#![targets(\"x86_64-linux\")]\n#![total]\n\nghost { from native.List use get_elem? };\n\npub fn at_checked(items: &[u8], index: usize) -> u8\n    requires { index < length items.now }\n    ensures { get_elem? items.now index ≡ Some result }\n{\n    items[index]\n}\n\nfn main() -> u8 {\n    let table = [10u8, 20, 30, 40];\n    // Index 4 is out of bounds (length is 4):\n    at_checked(&table, 4)\n}\n"
+      },
+      {
+        "path": "proofs/Lib.antt",
+        "language": "antt",
+        "content": "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\n\nfrom Rattle.core.specs.Lemmas.Auto use auto\nfrom Rattle.core.specs.Lemmas.Unsafe.Elements use at_bound\nfrom native.List use elements, lengths\n\npub ruleset default_tactic = (auto, elements, lengths, at_bound)\n"
+      }
+    ]
+  }
+]

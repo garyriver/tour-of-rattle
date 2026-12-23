@@ -1,0 +1,38 @@
+#![total]
+
+#[derive(Clone, Copy, PartialEq)]
+pub enum Tier {
+    Free,
+    Pro,
+    Enterprise,
+}
+
+pub const PRO_QUOTA: u8 = 50;
+
+pub fn quota(tier: Tier) -> u8
+    ensures free { tier ≡ types.Free → result ≡ 5 }
+    ensures pro { tier ≡ types.Pro → result ≡ types.PRO_QUOTA }
+    ensures ent { tier ≡ types.Enterprise → result ≡ 200 }
+{
+    match tier {
+        Tier::Free => 5,
+        Tier::Pro => PRO_QUOTA,
+        Tier::Enterprise => 200,
+    }
+}
+
+pub fn is_paid(tier: Tier) -> bool
+    ensures { (tier ≡ types.Pro → result ≡ true) × (tier ≡ types.Free → result ≡ false) }
+{
+    match tier {
+        Tier::Free => false,
+        Tier::Pro => true,
+        Tier::Enterprise => true,
+    }
+}
+
+fn main() -> u8
+    ensures { result ≡ types.PRO_QUOTA }
+{
+    if is_paid(Tier::Pro) { quota(Tier::Pro) } else { 0 }
+}

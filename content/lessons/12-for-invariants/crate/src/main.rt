@@ -1,0 +1,21 @@
+#![targets("x86_64-linux")]
+#![total]
+
+pub fn count_zeros(items: &[u8]) -> usize
+    ensures { result ≡ specs.zeros items.now }
+{
+    let mut count: usize = 0;
+    for &x in items {
+        if x == 0 {
+            count += 1;
+        }
+    }
+    count
+}
+
+fn main() -> u8
+    ensures { result ≡ 3 }
+{
+    let data = [0u8, 5, 0, 9, 0];
+    count_zeros(&data) as u8
+}

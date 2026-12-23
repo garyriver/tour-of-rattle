@@ -1,0 +1,50 @@
+[
+  {
+    "id": "verified",
+    "label": "Verified",
+    "kind": "verified",
+    "description": "With `abbrev pub clamp_hi`, the default `auto` tactic unfolds the spec and proves both functions.",
+    "expectProveSuccess": true,
+    "files": [
+      {
+        "path": "src/main.rt",
+        "language": "rattle",
+        "content": "#![total]\n\npub fn clamp_u8(val: u8, limit: u8) -> u8\n    ensures { result ≡ specs.clamp_hi val limit }\n{\n    if limit < val { limit } else { val }\n}\n\nfn main() -> u8\n    ensures { result ≡ 50 }\n{\n    clamp_u8(120, 50)\n}\n"
+      },
+      {
+        "path": "specs/Lib.antt",
+        "language": "antt",
+        "content": "from Prim.Native.Nat use ℕ\nfrom native.Bool use ltb\nfrom std.Bool use cond\n\nabbrev pub clamp_hi : ℕ → ℕ → ℕ\nclamp_hi val limit = cond (ltb limit val) limit val\n"
+      },
+      {
+        "path": "proofs/Lib.antt",
+        "language": "antt",
+        "content": "pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+      }
+    ]
+  },
+  {
+    "id": "broken",
+    "label": "Opaque Spec Error",
+    "kind": "broken-proof",
+    "description": "Omitting `abbrev` makes `clamp_hi` opaque to tactics, leaving open proof goals.",
+    "expectProveSuccess": false,
+    "files": [
+      {
+        "path": "src/main.rt",
+        "language": "rattle",
+        "content": "#![total]\n\npub fn clamp_u8(val: u8, limit: u8) -> u8\n    ensures { result ≡ specs.clamp_hi val limit }\n{\n    if limit < val { limit } else { val }\n}\n\nfn main() -> u8\n    ensures { result ≡ 50 }\n{\n    clamp_u8(120, 50)\n}\n"
+      },
+      {
+        "path": "specs/Lib.antt",
+        "language": "antt",
+        "content": "from Prim.Native.Nat use ℕ\nfrom native.Bool use ltb\nfrom std.Bool use cond\n\n-- Missing abbrev: tactics cannot unfold clamp_hi!\npub clamp_hi : ℕ → ℕ → ℕ\nclamp_hi val limit = cond (ltb limit val) limit val\n"
+      },
+      {
+        "path": "proofs/Lib.antt",
+        "language": "antt",
+        "content": "pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+      }
+    ]
+  }
+]

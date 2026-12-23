@@ -1,0 +1,11 @@
+{
+  "slug": "16-verified-unsafe",
+  "module": "systems",
+  "title": "Verified unsafe Code & Separation Logic",
+  "summary": "In Rattle, `unsafe` does not turn off verification—it switches from the borrow checker to separation logic.",
+  "readingMinutes": 6,
+  "crateName": "verified_unsafe",
+  "extraArgs": [],
+  "challengeTitle": "Store the Wrong Byte Through a Raw Pointer",
+  "challengePrompt": "Select \"Pointer Value Mismatch\" to store `9` through the raw pointer while `main` promises `ensures { result ≡ 7 }`. Separation logic catches `pos 9 ≢ pos 7` at `leaving`."
+}

@@ -1,0 +1,14 @@
+#![total]
+
+pub fn change_due(paid: u32, price: u32) -> u32
+    requires { price ≤ paid }
+    ensures { result ≡ paid - price }
+{
+    paid - price
+}
+
+fn main() -> u8
+    ensures { result ≡ 30 }
+{
+    change_due(100, 70) as u8
+}

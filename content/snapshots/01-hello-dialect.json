@@ -1,0 +1,55 @@
+{
+  "verified": {
+    "variantId": "verified",
+    "label": "Verified",
+    "mode": "proved",
+    "passed": true,
+    "exitCode": 0,
+    "durationMs": 3200,
+    "verdict": {
+      "status": "proved",
+      "guarantee": "Memory-safe execution (unconfined I/O in Rust dialect)",
+      "total": false,
+      "neverPanics": false,
+      "ioPolicy": "unconfined",
+      "axioms": []
+    },
+    "openGoals": [],
+    "diagnostics": [],
+    "stdout": "Rattle! -> rattle\nRust-like -> rustlike\nProved2026 -> proved\n",
+    "returnStatus": 0,
+    "assembly": "",
+    "rawLog": "rattle bodies: ok\nrattle theorem: ok (0 open goals)\nrattle verdict: ok (0 axioms)",
+    "verifiedByCi": false
+  },
+  "broken": {
+    "variantId": "broken",
+    "label": "Missing Dialect",
+    "mode": "proved",
+    "passed": false,
+    "exitCode": 1,
+    "durationMs": 950,
+    "verdict": {
+      "status": "failed",
+      "guarantee": "No verdict emitted",
+      "total": false,
+      "neverPanics": false,
+      "ioPolicy": "none",
+      "axioms": []
+    },
+    "openGoals": [],
+    "diagnostics": [
+      {
+        "severity": "error",
+        "file": "src/main.rt",
+        "line": 5,
+        "message": "unconfined call to formatting/stdout inside confined `main` (add `#![dialect(Rust)]` or `#[unconfined]`)"
+      }
+    ],
+    "stdout": "",
+    "returnStatus": null,
+    "assembly": "",
+    "rawLog": "error: unconfined call in confined function `main`",
+    "verifiedByCi": false
+  }
+}

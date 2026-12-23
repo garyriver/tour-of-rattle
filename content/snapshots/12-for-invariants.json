@@ -1,0 +1,66 @@
+{
+  "verified": {
+    "variantId": "verified",
+    "label": "Verified",
+    "mode": "proved",
+    "passed": true,
+    "exitCode": 0,
+    "durationMs": 3400,
+    "verdict": {
+      "status": "proved",
+      "guarantee": "total, never_panics, NoIo, status ≡ 3",
+      "total": true,
+      "neverPanics": true,
+      "ioPolicy": "NoIo",
+      "axioms": []
+    },
+    "openGoals": [],
+    "diagnostics": [],
+    "stdout": "",
+    "returnStatus": 3,
+    "assembly": "",
+    "rawLog": "rattle verdict: proved (exit status 3)",
+    "verifiedByCi": false
+  },
+  "broken": {
+    "variantId": "broken",
+    "label": "Weak Invariant",
+    "mode": "proved",
+    "passed": false,
+    "exitCode": 1,
+    "durationMs": 1950,
+    "verdict": {
+      "status": "failed",
+      "guarantee": "Invariant too weak to establish postcondition",
+      "total": false,
+      "neverPanics": false,
+      "ioPolicy": "NoIo",
+      "axioms": []
+    },
+    "openGoals": [
+      {
+        "name": "count_zeros-returns-goal",
+        "location": "src/main.rt:5:5",
+        "context": [
+          "count ≤ length items.now",
+          "x-iterator ≡ []"
+        ],
+        "target": "count ≡ zeros items.now",
+        "hint": "Strengthen `loop-x` to relate `now.count + zeros now.x-iterator` to `zeros now.items.now`."
+      }
+    ],
+    "diagnostics": [
+      {
+        "severity": "error",
+        "file": "proofs/Invariants.antt",
+        "line": 8,
+        "message": "open goal `count_zeros-returns`: `count ≤ length items.now` does not imply `count ≡ zeros items.now`"
+      }
+    ],
+    "stdout": "",
+    "returnStatus": null,
+    "assembly": "",
+    "rawLog": "error: open goal count_zeros-returns",
+    "verifiedByCi": false
+  }
+}

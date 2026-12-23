@@ -1,0 +1,50 @@
+[
+  {
+    "id": "verified",
+    "label": "Verified",
+    "kind": "verified",
+    "description": "Proves both hit and miss clauses plus termination via `length items - i`.",
+    "expectProveSuccess": true,
+    "files": [
+      {
+        "path": "src/main.rt",
+        "language": "rattle",
+        "content": "#![targets(\"x86_64-linux\")]\n#![total]\n\nghost { from native.List use get_elem? as item_at };\n\npub fn find(items: &[u32], key: u32) -> Option<usize>\n    ensures hit { (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }\n    ensures miss { result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }\n{\n    let mut i = 0;\n    while i < items.len() {\n        if items[i] == key {\n            return Some(i);\n        }\n        i += 1;\n    }\n    None\n}\n\nfn main() -> u8\n    ensures { result ≡ 2 }\n{\n    let nums = [10u32, 20, 30, 40];\n    match find(&nums, 30) {\n        Some(idx) => idx as u8,\n        None => 255,\n    }\n}\n"
+      },
+      {
+        "path": "proofs/Invariants.antt",
+        "language": "antt",
+        "content": "from RattleGenerated.Prelude use Some, ThisTarget, length, ℕ, ◌-◌, ◌<◌, ◌≢◌\nmod invariants ⦃this_target : ThisTarget⦄ where\n\nfrom Rattle.while_measures.crate.given use find-given\nfrom native.List use get_elem?\n\nabbrev pub find {𝓁} : find-given {𝓁, _}\nfind = record {\n  loop-i = λ now. (j : ℕ) → j < now.i → get_elem? now.items.now j ≢ Some now.key;\n  loop-i-measure = λ now. length now.items - now.i;\n}\n"
+      },
+      {
+        "path": "proofs/Lib.antt",
+        "language": "antt",
+        "content": "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\n\nfrom Rattle.core.specs.Lemmas.Auto use auto\nfrom Rattle.while_measures.crate.needs use find-returns-clause-miss-goal\nfrom native.List use elements, lengths\n\npub ruleset default_tactic = (auto, elements, lengths)\n\npub find-returns-clause-miss {𝓁} : find-returns-clause-miss-goal {𝓁}\nfind-returns-clause-miss known _ i found = grind (elements, known.loop-i.invariant i)\n"
+      }
+    ]
+  },
+  {
+    "id": "broken",
+    "label": "Missing Measure",
+    "kind": "broken-proof",
+    "description": "Omitting `loop-i-measure` fails record field verification because `find` is `#[total]`.",
+    "expectProveSuccess": false,
+    "files": [
+      {
+        "path": "src/main.rt",
+        "language": "rattle",
+        "content": "#![targets(\"x86_64-linux\")]\n#![total]\n\nghost { from native.List use get_elem? as item_at };\n\npub fn find(items: &[u32], key: u32) -> Option<usize>\n    ensures hit { (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }\n    ensures miss { result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }\n{\n    let mut i = 0;\n    while i < items.len() {\n        if items[i] == key {\n            return Some(i);\n        }\n        i += 1;\n    }\n    None\n}\n\nfn main() -> u8 {\n    0\n}\n"
+      },
+      {
+        "path": "proofs/Invariants.antt",
+        "language": "antt",
+        "content": "from RattleGenerated.Prelude use Some, ThisTarget, ℕ, ◌<◌, ◌≢◌\nmod invariants ⦃this_target : ThisTarget⦄ where\n\nfrom Rattle.while_measures.crate.given use find-given\nfrom native.List use get_elem?\n\nabbrev pub find {𝓁} : find-given {𝓁, _}\nfind = record {\n  loop-i = λ now. (j : ℕ) → j < now.i → get_elem? now.items.now j ≢ Some now.key;\n  -- Missing loop-i-measure!\n}\n"
+      },
+      {
+        "path": "proofs/Lib.antt",
+        "language": "antt",
+        "content": "pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+      }
+    ]
+  }
+]

@@ -1,0 +1,68 @@
+{
+  "verified": {
+    "variantId": "verified",
+    "label": "Verified",
+    "mode": "proved",
+    "passed": true,
+    "exitCode": 0,
+    "durationMs": 3100,
+    "verdict": {
+      "status": "proved",
+      "guarantee": "total, never_panics, NoIo, status ≡ 150",
+      "total": true,
+      "neverPanics": true,
+      "ioPolicy": "NoIo",
+      "axioms": []
+    },
+    "openGoals": [],
+    "diagnostics": [],
+    "stdout": "",
+    "returnStatus": 150,
+    "assembly": "",
+    "rawLog": "rattle verdict: proved (exit status 150)",
+    "verifiedByCi": false
+  },
+  "broken": {
+    "variantId": "broken",
+    "label": "Overflow Bug",
+    "mode": "proved",
+    "passed": false,
+    "exitCode": 1,
+    "durationMs": 1850,
+    "verdict": {
+      "status": "failed",
+      "guarantee": "Unproved overflow obligation",
+      "total": false,
+      "neverPanics": false,
+      "ioPolicy": "NoIo",
+      "axioms": []
+    },
+    "openGoals": [
+      {
+        "name": "midpoint-overflow_add-goal",
+        "location": "src/main.rt:5:5",
+        "context": [
+          "a : ℕ",
+          "b : ℕ",
+          "a < 256",
+          "b < 256"
+        ],
+        "target": "a + b < 256",
+        "hint": "Counterexample: a = 200, b = 200 gives 400 ≥ 256. Widen to u16 or compute a / 2 + b / 2 + (a & b & 1)."
+      }
+    ],
+    "diagnostics": [
+      {
+        "severity": "error",
+        "file": "src/main.rt",
+        "line": 5,
+        "message": "unproved goal `midpoint-overflow_add`: cannot show `a + b < 256`"
+      }
+    ],
+    "stdout": "",
+    "returnStatus": null,
+    "assembly": "",
+    "rawLog": "error: open goal midpoint-overflow_add: a + b < 256",
+    "verifiedByCi": false
+  }
+}

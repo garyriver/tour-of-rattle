@@ -1,0 +1,8 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+from Rattle.open_goals.crate.needs use half_sum-prove-goal
+
+pub half_sum-prove {𝓁} : half_sum-prove-goal {𝓁}
+half_sum-prove known = omega

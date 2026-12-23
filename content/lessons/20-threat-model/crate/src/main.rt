@@ -1,0 +1,29 @@
+#![total]
+
+fn safe_add(a: usize, b: usize) -> usize
+    requires { a + b < 2 ^ usize_bits }
+    ensures { result ≡ a + b }
+{
+    a + b
+}
+
+#[derive(Drop)]
+struct HalfWord {
+    value: usize,
+    ghost can_double: { 2 * value < 2 ^ usize_bits },
+}
+
+fn double(half: HalfWord) -> usize
+    ensures { result ≡ 2 * half.value }
+{
+    safe_add(half.value, half.value)
+}
+
+pub const VERIFIED_OK: u8 = 6;
+
+fn main() -> u8
+    ensures { result ≡ types.VERIFIED_OK }
+{
+    let half = HalfWord { value: 21 };
+    if double(half) == 42 { VERIFIED_OK } else { 0 }
+}

@@ -1,0 +1,40 @@
+[
+  {
+    "id": "verified",
+    "label": "Verified",
+    "kind": "verified",
+    "description": "Named ensures clauses verify every enum variant against `types.*`.",
+    "expectProveSuccess": true,
+    "files": [
+      {
+        "path": "src/main.rt",
+        "language": "rattle",
+        "content": "#![total]\n\n#[derive(Clone, Copy, PartialEq)]\npub enum Tier {\n    Free,\n    Pro,\n    Enterprise,\n}\n\npub const PRO_QUOTA: u8 = 50;\n\npub fn quota(tier: Tier) -> u8\n    ensures free { tier ≡ types.Free → result ≡ 5 }\n    ensures pro { tier ≡ types.Pro → result ≡ types.PRO_QUOTA }\n    ensures ent { tier ≡ types.Enterprise → result ≡ 200 }\n{\n    match tier {\n        Tier::Free => 5,\n        Tier::Pro => PRO_QUOTA,\n        Tier::Enterprise => 200,\n    }\n}\n\npub fn is_paid(tier: Tier) -> bool\n    ensures { (tier ≡ types.Pro → result ≡ true) × (tier ≡ types.Free → result ≡ false) }\n{\n    match tier {\n        Tier::Free => false,\n        Tier::Pro => true,\n        Tier::Enterprise => true,\n    }\n}\n\nfn main() -> u8\n    ensures { result ≡ types.PRO_QUOTA }\n{\n    if is_paid(Tier::Pro) { quota(Tier::Pro) } else { 0 }\n}\n"
+      },
+      {
+        "path": "proofs/Lib.antt",
+        "language": "antt",
+        "content": "pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+      }
+    ]
+  },
+  {
+    "id": "broken",
+    "label": "Bool Type Error",
+    "kind": "broken-proof",
+    "description": "Writing `ensures { result }` on a bool function fails because `Bool` is not a `Type 0` proposition.",
+    "expectProveSuccess": false,
+    "files": [
+      {
+        "path": "src/main.rt",
+        "language": "rattle",
+        "content": "#![total]\n\n// Error: result has type Bool, not Type 0. Write result ≡ true!\npub fn always_true() -> bool\n    ensures { result }\n{\n    true\n}\n\nfn main() -> u8 {\n    if always_true() { 1 } else { 0 }\n}\n"
+      },
+      {
+        "path": "proofs/Lib.antt",
+        "language": "antt",
+        "content": "pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+      }
+    ]
+  }
+]

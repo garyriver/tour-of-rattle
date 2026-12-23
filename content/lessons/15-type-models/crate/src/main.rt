@@ -1,0 +1,44 @@
+#![total]
+
+use std::marker::Model;
+
+#[derive(Drop)]
+pub struct Even {
+    n: u8,
+    ghost even: { n % 2 ≡ 0 },
+}
+
+impl Model for Even {
+    ghost Value = { ℕ };
+    ghost Even = { λ n. n };
+}
+
+impl Even {
+    pub fn zero() -> Even
+        ensures { result ≡ 0 }
+    {
+        Even { n: 0 }
+    }
+
+    pub fn step(&mut self)
+        requires { self.old + 2 < 256 }
+        ensures { self.new ≡ self.old + 2 }
+    {
+        self.n += 2;
+    }
+
+    pub fn get(&self) -> u8
+        ensures { (result ≡ self.now) × (result % 2 ≡ 0) }
+    {
+        self.n
+    }
+}
+
+fn main() -> u8
+    ensures { (result ≡ 4) × (result % 2 ≡ 0) }
+{
+    let mut counter = Even::zero();
+    counter.step();
+    counter.step();
+    counter.get()
+}

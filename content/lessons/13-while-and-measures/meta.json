@@ -1,0 +1,11 @@
+{
+  "slug": "13-while-and-measures",
+  "module": "proofs",
+  "title": "While Loops & Termination Measures",
+  "summary": "Prove both partial correctness (loop-i) and termination (loop-i-measure) for index-based search.",
+  "readingMinutes": 5,
+  "crateName": "while_measures",
+  "extraArgs": [],
+  "challengeTitle": "Omit the Termination Measure",
+  "challengePrompt": "Select \"Missing Measure\" to omit `loop-i-measure` on a `#[total]` `while` loop. Rattle refuses the record in `proofs/Invariants.antt` because termination is unproved."
+}

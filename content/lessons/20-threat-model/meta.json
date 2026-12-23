@@ -1,0 +1,11 @@
+{
+  "slug": "20-threat-model",
+  "module": "machine",
+  "title": "The Verdict & Rattle’s Threat Model",
+  "summary": "Understand exactly what a Rattle verdict proves end-to-end—and what remains in the Trusted Computing Base.",
+  "readingMinutes": 6,
+  "crateName": "threat_model",
+  "extraArgs": [],
+  "challengeTitle": "Call Unconfined Code From a Total Main",
+  "challengePrompt": "Select \"Unconfined Leak Rejected\" to call an `#[unconfined]` helper inside a `#![total]` `main`. Rattle refuses the build because an unconfined function can perform arbitrary syscalls or loop forever."
+}

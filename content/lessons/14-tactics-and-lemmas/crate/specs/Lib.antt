@@ -1,0 +1,4 @@
+from RattleGenerated.Prelude use ℕ, ◌*◌
+
+pub twice : ℕ → ℕ
+twice n = 2 * n

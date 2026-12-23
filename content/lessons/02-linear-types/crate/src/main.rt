@@ -1,0 +1,27 @@
+#![total]
+
+// Linear by default: callers MUST consume every Ticket.
+struct Ticket {
+    seat: u8,
+}
+
+// Affine like Rust: #[derive(Drop)] lets Receipt go out of scope.
+#[derive(Drop)]
+struct Receipt {
+    checked: bool,
+}
+
+fn redeem(ticket: Ticket) -> u8
+    ensures { result ≡ ticket.seat }
+{
+    let _receipt = Receipt { checked: true };
+    let Ticket { seat } = ticket;
+    seat
+}
+
+fn main() -> u8
+    ensures { result ≡ 12 }
+{
+    let boarding = Ticket { seat: 12 };
+    redeem(boarding)
+}

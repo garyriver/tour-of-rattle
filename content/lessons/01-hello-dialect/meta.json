@@ -1,0 +1,11 @@
+{
+  "slug": "01-hello-dialect",
+  "module": "welcome",
+  "title": "Hello, Rattle & The Rust Dialect",
+  "summary": "Run ordinary Rust-style code under #![dialect(Rust)] and get an automatic memory-safety verdict.",
+  "readingMinutes": 3,
+  "crateName": "hello_dialect",
+  "extraArgs": [],
+  "challengeTitle": "Switch to Plain Rattle Without Proof Marks",
+  "challengePrompt": "Select the \"Missing Dialect\" preset (or remove `#![dialect(Rust)]` in the editor) and run Prove & Run. In plain Rattle, `println!` requires `#[unconfined]` and `usize` arithmetic requires an overflow proof."
+}

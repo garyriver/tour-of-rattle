@@ -1,0 +1,60 @@
+[
+  {
+    "id": "verified",
+    "label": "Verified",
+    "kind": "verified",
+    "description": "Imperative Vec::push loop proved equal to recursive list specification `below`.",
+    "expectProveSuccess": true,
+    "files": [
+      {
+        "path": "src/main.rt",
+        "language": "rattle",
+        "content": "#![targets(\"x86_64-linux\")]\n#![total]\n\npub fn small(items: &[u32], limit: u32) -> Vec<u32>\n    ensures { result ≡ specs.below limit items.now }\n{\n    let mut kept = Vec::new();\n    for &x in items {\n        if x < limit {\n            kept.push(x);\n        }\n    }\n    kept\n}\n\nfn main() -> u8\n    ensures { result ≡ 2 }\n{\n    let sample = [1u32, 9, 2, 8];\n    let filtered = small(&sample, 5);\n    filtered.len() as u8\n}\n"
+      },
+      {
+        "path": "specs/Lib.antt",
+        "language": "antt",
+        "content": "from RattleGenerated.Prelude use\n    List, [], cond, ltb, ℕ, ◌++◌, ◌∷◌\n\nabbrev pub below : ℕ → List ℕ → List ℕ\nbelow _ [] = []\nbelow limit (x ∷ rest) = cond (ltb x limit) [ x ] [] ++ below limit rest\n"
+      },
+      {
+        "path": "proofs/Invariants.antt",
+        "language": "antt",
+        "content": "from RattleGenerated.Prelude use List, ThisTarget, ℕ, ◌++◌, ◌≡◌\nmod invariants ⦃this_target : ThisTarget⦄ where\n\nfrom Rattle.sift.crate.given use small-given\nfrom Rattle.sift.specs use below\n\nabbrev pub small {𝓁} : small-given {𝓁, _}\nsmall = record {\n  loop-x = λ now. now.kept ++ below now.limit now.x-iterator ≡ below now.limit now.items.now;\n}\n"
+      },
+      {
+        "path": "proofs/Lib.antt",
+        "language": "antt",
+        "content": "from RattleGenerated.Prelude use List, ThisTarget, [], refl, ℕ, ◌++◌, ◌∷◌, ◌≡◌\nmod proofs ⦃this_target : ThisTarget⦄ where\n\nfrom Rattle.core.specs.Lemmas.Auto use auto\nfrom Rattle.sift.specs use below\nfrom native.List use lengths\nfrom std.List use append-nil, append_assoc\n\npub below-append : (limit : ℕ) (xs ys : List ℕ) → below limit (xs ++ ys) ≡ below limit xs ++ below limit ys\nbelow-append _ [] _ = refl\nbelow-append limit (x ∷ xs) ys = grind (append_assoc, below-append limit xs ys)\n\npub ruleset default_tactic = (auto, lengths, append-nil, append_assoc, below-append)\n"
+      }
+    ]
+  },
+  {
+    "id": "broken",
+    "label": "Off-By-One Filter Bug",
+    "kind": "broken-code",
+    "description": "Using `x <= limit` instead of `x < limit` breaks loop invariant preservation when `x == limit`.",
+    "expectProveSuccess": false,
+    "files": [
+      {
+        "path": "src/main.rt",
+        "language": "rattle",
+        "content": "#![targets(\"x86_64-linux\")]\n#![total]\n\npub fn small(items: &[u32], limit: u32) -> Vec<u32>\n    ensures { result ≡ specs.below limit items.now }\n{\n    let mut kept = Vec::new();\n    for &x in items {\n        // Off-by-one bug: keeps x == limit, contradicting ltb x limit!\n        if x <= limit {\n            kept.push(x);\n        }\n    }\n    kept\n}\n\nfn main() -> u8 {\n    let sample = [1u32, 9, 2, 8];\n    small(&sample, 5).len() as u8\n}\n"
+      },
+      {
+        "path": "specs/Lib.antt",
+        "language": "antt",
+        "content": "from RattleGenerated.Prelude use\n    List, [], cond, ltb, ℕ, ◌++◌, ◌∷◌\n\nabbrev pub below : ℕ → List ℕ → List ℕ\nbelow _ [] = []\nbelow limit (x ∷ rest) = cond (ltb x limit) [ x ] [] ++ below limit rest\n"
+      },
+      {
+        "path": "proofs/Invariants.antt",
+        "language": "antt",
+        "content": "from RattleGenerated.Prelude use List, ThisTarget, ℕ, ◌++◌, ◌≡◌\nmod invariants ⦃this_target : ThisTarget⦄ where\n\nfrom Rattle.sift.crate.given use small-given\nfrom Rattle.sift.specs use below\n\nabbrev pub small {𝓁} : small-given {𝓁, _}\nsmall = record {\n  loop-x = λ now. now.kept ++ below now.limit now.x-iterator ≡ below now.limit now.items.now;\n}\n"
+      },
+      {
+        "path": "proofs/Lib.antt",
+        "language": "antt",
+        "content": "from RattleGenerated.Prelude use List, ThisTarget, [], refl, ℕ, ◌++◌, ◌∷◌, ◌≡◌\nmod proofs ⦃this_target : ThisTarget⦄ where\n\nfrom Rattle.core.specs.Lemmas.Auto use auto\nfrom Rattle.sift.specs use below\nfrom native.List use lengths\nfrom std.List use append-nil, append_assoc\n\npub below-append : (limit : ℕ) (xs ys : List ℕ) → below limit (xs ++ ys) ≡ below limit xs ++ below limit ys\nbelow-append _ [] _ = refl\nbelow-append limit (x ∷ xs) ys = grind (append_assoc, below-append limit xs ys)\n\npub ruleset default_tactic = (auto, lengths, append-nil, append_assoc, below-append)\n"
+      }
+    ]
+  }
+]

@@ -1,0 +1,11 @@
+from RattleGenerated.Prelude use ThisTarget, ℕ, ◌*◌, ◌+◌, ◌≡◌
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.tactics_lemmas.specs use twice
+
+pub twice_eq : (n : ℕ) → twice n ≡ n + n
+unfolding twice
+twice_eq _ = omega
+
+pub ruleset default_tactic = (auto, twice_eq)

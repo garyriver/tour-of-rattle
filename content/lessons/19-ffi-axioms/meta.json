@@ -1,0 +1,14 @@
+{
+  "slug": "19-ffi-axioms",
+  "module": "machine",
+  "title": "Explicit Axioms & Foreign Assumptions",
+  "summary": "Every unproved assumption—classical logic or foreign C contracts—must be declared and appears in the verdict.",
+  "readingMinutes": 4,
+  "crateName": "axioms_demo",
+  "extraArgs": [
+    "--axiom",
+    "Prim.Axiom.lem"
+  ],
+  "challengeTitle": "Cite an Unlisted Axiom",
+  "challengePrompt": "Select \"Unapproved AxiomChoice\" to reference `Prim.Axiom.ac` (Axiom of Choice) when only `--axiom Prim.Axiom.lem` is authorized on the build command. Rattle immediately rejects the hidden assumption."
+}

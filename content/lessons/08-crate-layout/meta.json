@@ -1,0 +1,11 @@
+{
+  "slug": "08-crate-layout",
+  "module": "specs",
+  "title": "Crate Layout: src/, specs/, and proofs/",
+  "summary": "Separate executable Rattle code from AnTT specifications and opaque proofs.",
+  "readingMinutes": 4,
+  "crateName": "crate_layout",
+  "extraArgs": [],
+  "challengeTitle": "Make a Spec Opaque Without abbrev",
+  "challengePrompt": "Select \"Opaque Spec Error\" to change `abbrev pub clamp_hi` in `specs/Lib.antt` to `pub clamp_hi`. Because `default_tactic` does not unfold non-`abbrev` definitions, `clamp_u8-returns` stays open."
+}

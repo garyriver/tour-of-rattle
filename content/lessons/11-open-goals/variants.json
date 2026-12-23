@@ -1,0 +1,40 @@
+[
+  {
+    "id": "verified",
+    "label": "Verified",
+    "kind": "verified",
+    "description": "`omega` proves `left + right < 256`, which then discharges `left + right` overflow automatically.",
+    "expectProveSuccess": true,
+    "files": [
+      {
+        "path": "src/main.rt",
+        "language": "rattle",
+        "content": "#![total]\n\npub fn half_sum(a: u8, b: u8) -> u8\n    ensures { result ≤ 255 }\n{\n    let (left, right) = (a / 2, b / 2);\n    prove! { left + right < 256 };\n    left + right\n}\n\nfn main() -> u8\n    ensures { result ≡ 199 }\n{\n    half_sum(200, 199)\n}\n"
+      },
+      {
+        "path": "proofs/Lib.antt",
+        "language": "antt",
+        "content": "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\n\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\nfrom Rattle.open_goals.crate.needs use half_sum-prove-goal\n\npub half_sum-prove {𝓁} : half_sum-prove-goal {𝓁}\nhalf_sum-prove known = omega\n"
+      }
+    ]
+  },
+  {
+    "id": "broken",
+    "label": "Inspect Hole (?)",
+    "kind": "broken-proof",
+    "description": "Writing `?` prints the available `known` facts and target goal, while refusing to emit an unproved verdict.",
+    "expectProveSuccess": false,
+    "files": [
+      {
+        "path": "src/main.rt",
+        "language": "rattle",
+        "content": "#![total]\n\npub fn half_sum(a: u8, b: u8) -> u8\n    ensures { result ≤ 255 }\n{\n    let (left, right) = (a / 2, b / 2);\n    prove! { left + right < 256 };\n    left + right\n}\n\nfn main() -> u8 {\n    half_sum(200, 199)\n}\n"
+      },
+      {
+        "path": "proofs/Lib.antt",
+        "language": "antt",
+        "content": "from RattleGenerated.Prelude use ThisTarget\nmod proofs ⦃this_target : ThisTarget⦄ where\n\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\nfrom Rattle.open_goals.crate.needs use half_sum-prove-goal\n\npub half_sum-prove {𝓁} : half_sum-prove-goal {𝓁}\nhalf_sum-prove known = ?\n"
+      }
+    ]
+  }
+]

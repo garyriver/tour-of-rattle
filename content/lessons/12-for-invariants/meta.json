@@ -1,0 +1,11 @@
+{
+  "slug": "12-for-invariants",
+  "module": "proofs",
+  "title": "Proving for-Loops with x-iterator",
+  "summary": "Connect an accumulator to the remaining iterator suffix in proofs/Invariants.antt.",
+  "readingMinutes": 5,
+  "crateName": "for_invariants",
+  "extraArgs": [],
+  "challengeTitle": "Weaken the Loop Invariant",
+  "challengePrompt": "Select \"Weak Invariant\" to state only `now.count ≤ length now.items.now`. That invariant holds on every turn, yet fails to prove `result ≡ specs.zeros items.now` at loop exit!"
+}

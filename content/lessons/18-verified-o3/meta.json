@@ -1,0 +1,11 @@
+{
+  "slug": "18-verified-o3",
+  "module": "machine",
+  "title": "Verified O3 Optimization & Bounds Elimination",
+  "summary": "Inspect the x86-64 O3 machine code emitted by Rattle’s self-hosted, formally verified backend.",
+  "readingMinutes": 5,
+  "crateName": "verified_o3",
+  "extraArgs": [],
+  "challengeTitle": "Drop the Length Precondition",
+  "challengePrompt": "Select \"Missing Slice Bounds\" to drop `requires { (4 ≤ length a.now) × (4 ≤ length b.now) }`. Instead of silently inserting 8 panic branches, Rattle demands a proof that `a` and `b` have at least 4 elements."
+}

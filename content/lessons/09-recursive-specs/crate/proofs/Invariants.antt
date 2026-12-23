@@ -1,0 +1,10 @@
+from RattleGenerated.Prelude use List, ThisTarget, ℕ, ◌++◌, ◌≡◌
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.sift.crate.given use small-given
+from Rattle.sift.specs use below
+
+abbrev pub small {𝓁} : small-given {𝓁, _}
+small = record {
+  loop-x = λ now. now.kept ++ below now.limit now.x-iterator ≡ below now.limit now.items.now;
+}
