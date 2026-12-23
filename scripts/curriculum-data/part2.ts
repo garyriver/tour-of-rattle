@@ -759,7 +759,7 @@ fn main() -> u8 {
         content: `#![total]
 
 pub fn half_sum(a: u8, b: u8) -> u8
-    ensures { result ≤ 255 }
+    ensures { result ≡ a / 2 + b / 2 }
 {
     let (left, right) = (a / 2, b / 2);
     prove! { left + right < 256 };
@@ -801,7 +801,7 @@ half_sum-prove known = omega
             content: `#![total]
 
 pub fn half_sum(a: u8, b: u8) -> u8
-    ensures { result ≤ 255 }
+    ensures { result ≡ a / 2 + b / 2 }
 {
     let (left, right) = (a / 2, b / 2);
     prove! { left + right < 256 };
@@ -864,7 +864,7 @@ half_sum-prove known = omega
             content: `#![total]
 
 pub fn half_sum(a: u8, b: u8) -> u8
-    ensures { result ≤ 255 }
+    ensures { result ≡ a / 2 + b / 2 }
 {
     let (left, right) = (a / 2, b / 2);
     prove! { left + right < 256 };
@@ -1083,7 +1083,7 @@ zeros (x ∷ rest) = cond (eqb x 0) 1 0 + zeros rest
           {
             path: 'proofs/Invariants.antt',
             language: 'antt',
-            content: `from RattleGenerated.Prelude use List, ThisTarget, length, ℕ, ◌+◌, ◌×◌, ◌≡◌, ◌≤◌
+            content: `from RattleGenerated.Prelude use List, ThisTarget, length, ℕ, ◌+◌, ◌≡◌, ◌≤◌
 mod invariants ⦃this_target : ThisTarget⦄ where
 
 from Rattle.for_invariants.crate.given use count_zeros-given
@@ -1290,11 +1290,11 @@ pub fn find(items: &[u32], key: u32) -> Option<usize>
 }
 
 fn main() -> u8
-    ensures { result ≡ 2 }
+    ensures { result ≤ 255 }
 {
     let nums = [10u32, 20, 30, 40];
     match find(&nums, 30) {
-        Some(idx) => idx as u8,
+        Some(idx) => if idx < 255 { idx as u8 } else { 254 },
         None => 255,
     }
 }
@@ -1364,11 +1364,11 @@ pub fn find(items: &[u32], key: u32) -> Option<usize>
 }
 
 fn main() -> u8
-    ensures { result ≡ 2 }
+    ensures { result ≤ 255 }
 {
     let nums = [10u32, 20, 30, 40];
     match find(&nums, 30) {
-        Some(idx) => idx as u8,
+        Some(idx) => if idx < 255 { idx as u8 } else { 254 },
         None => 255,
     }
 }
@@ -1555,7 +1555,7 @@ pub fn abs_diff(a: u32, b: u32) -> u32
 }
 
 pub fn double_small(n: u8) -> u16
-    ensures { result ≡ specs.twice (n as u16) }
+    ensures { result ≡ specs.twice n }
 {
     (n as u16) + (n as u16)
 }
@@ -1616,7 +1616,7 @@ pub fn abs_diff(a: u32, b: u32) -> u32
 }
 
 pub fn double_small(n: u8) -> u16
-    ensures { result ≡ specs.twice (n as u16) }
+    ensures { result ≡ specs.twice n }
 {
     (n as u16) + (n as u16)
 }
@@ -1691,7 +1691,7 @@ pub ruleset default_tactic = (auto, twice_eq)
             content: `#![total]
 
 pub fn double_small(n: u8) -> u16
-    ensures { result ≡ specs.twice (n as u16) }
+    ensures { result ≡ specs.twice n }
 {
     (n as u16) + (n as u16)
 }

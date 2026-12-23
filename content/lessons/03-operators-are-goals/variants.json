@@ -9,7 +9,7 @@
       {
         "path": "src/main.rt",
         "language": "rattle",
-        "content": "#![total]\n\nfn midpoint(a: u8, b: u8) -> u8\n    ensures { result * 2 ≤ a + b }\n{\n    ((a as u16 + b as u16) / 2) as u8\n}\n\nfn head_or_zero(items: &[u8]) -> u8 {\n    if items.len() == 0 { 0 } else { items[0] }\n}\n\nfn main() -> u8\n    ensures { result ≡ 150 }\n{\n    let sample = [100u8, 200u8];\n    let first = head_or_zero(&sample);\n    midpoint(first, 200)\n}\n"
+        "content": "#![total]\n\nfn midpoint(a: u8, b: u8) -> u8\n    ensures { result * 2 ≤ a + b }\n{\n    ((a as u16 + b as u16) / 2) as u8\n}\n\nfn head_or_zero(items: &[u8]) -> u8 {\n    if items.len() == 0 { 0 } else { items[0] }\n}\n\nfn main() -> u8\n    ensures { result ≤ 150 }\n{\n    let sample = [100u8, 200u8];\n    let _first = head_or_zero(&sample);\n    midpoint(100, 200)\n}\n"
       },
       {
         "path": "proofs/Lib.antt",

@@ -1,33 +1,46 @@
 import type { CompilerDiagnostic, OpenGoal, VerdictInfo } from '../src/types/tour.ts';
 
+function normalizeCratePath(rawPath: string): string {
+  return rawPath.replace(/^.*\/(src|specs|proofs)\//, '$1/');
+}
+
 export function parseDiagnostics(rawLog: string): CompilerDiagnostic[] {
   const diagnostics: CompilerDiagnostic[] = [];
   const lines = rawLog.split(/\r?\n/);
 
-  for (const line of lines) {
-    // Match standard compiler style: path/to/file.rt:12:5: error: message
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+
+    // Style 1: path/to/file.rt:12:5: error: message
     const locMatch = line.match(
       /(?:^|\s)([^\s:]+\.(?:rt|rs|antt)):(\d+)(?::\d+)?:\s*(error|warning|note):\s*(.+)$/i,
     );
     if (locMatch) {
-      const file = locMatch[1].replace(/^.*\/(src|specs|proofs)\//, '$1/');
       diagnostics.push({
         severity: locMatch[3].toLowerCase() as 'error' | 'warning' | 'note',
-        file,
+        file: normalizeCratePath(locMatch[1]),
         line: Number(locMatch[2]),
         message: locMatch[4].trim(),
       });
       continue;
     }
 
-    // Match plain `error: ...` lines
-    const plainErr = line.match(/^\s*(error|warning):\s*(.+)$/i);
-    if (plainErr) {
+    // Style 2 (Rattle/Rustc): `error: message` followed by `  --> path/to/file.rt:12:5`
+    const rustcErr = line.match(/^\s*(error|warning|note)(?:\[[^\]]+\])?:\s*(.+)$/i);
+    if (rustcErr) {
+      let file = 'src/main.rt';
+      let lineNum = 1;
+      const nextArrow = lines[i + 1]?.match(/^\s*-->\s*([^\s:]+\.(?:rt|rs|antt)):(\d+)/);
+      if (nextArrow) {
+        file = normalizeCratePath(nextArrow[1]);
+        lineNum = Number(nextArrow[2]);
+        i += 1;
+      }
       diagnostics.push({
-        severity: plainErr[1].toLowerCase() as 'error' | 'warning',
-        file: 'src/main.rt',
-        line: 1,
-        message: plainErr[2].trim(),
+        severity: rustcErr[1].toLowerCase() as 'error' | 'warning' | 'note',
+        file,
+        line: lineNum,
+        message: rustcErr[2].trim(),
       });
     }
   }
@@ -39,14 +52,36 @@ export function parseOpenGoals(rawLog: string): OpenGoal[] {
   const goals: OpenGoal[] = [];
   const lines = rawLog.split(/\r?\n/);
 
+  let currentFile = 'src/main.rt';
   let current: OpenGoal | null = null;
+
   for (const line of lines) {
-    const goalHeader = line.match(/^\s*goal\s+([^\s:]+)(?:\s+at\s+([^\s:]+:\d+(?::\d+)?))?/);
+    const arrowMatch = line.match(/^\s*-->\s*([^\s:]+\.(?:rt|rs|antt)):(\d+)/);
+    if (arrowMatch) {
+      currentFile = normalizeCratePath(arrowMatch[1]);
+    }
+
+    // Rattle prover style: `    goal returns, line 27 : ⟦result ≡ 2⟧ where ...`
+    const rattleGoal = line.match(/^\s*goal\s+([^,:]+),\s*line\s+(\d+)\s*:\s*(.+)$/);
+    if (rattleGoal) {
+      if (current) goals.push(current);
+      goals.push({
+        name: rattleGoal[1].trim(),
+        location: `${currentFile}:${rattleGoal[2]}`,
+        context: [],
+        target: rattleGoal[3].trim(),
+      });
+      current = null;
+      continue;
+    }
+
+    // AnTT hole style: `goal NAME at path:line:col` ... `⊢ target`
+    const goalHeader = line.match(/^\s*goal\s+([^\s:,]+)(?:\s+at\s+([^\s:]+:\d+(?::\d+)?))?/);
     if (goalHeader) {
       if (current) goals.push(current);
       current = {
         name: goalHeader[1],
-        location: goalHeader[2]?.replace(/^.*\/(src|specs|proofs)\//, '$1/'),
+        location: goalHeader[2] ? normalizeCratePath(goalHeader[2]) : undefined,
         context: [],
         target: '',
       };
@@ -64,7 +99,7 @@ export function parseOpenGoals(rawLog: string): OpenGoal[] {
       }
     }
   }
-  if (current) goals.push(current);
+  if (current && current.target) goals.push(current);
   return goals;
 }
 
@@ -84,7 +119,9 @@ export function extractFunctionAssembly(objdumpText: string, preferredSymbol?: s
   const blocks = objdumpText.split(/\n(?=[0-9a-fA-F]+ <[^>]+>:)/);
   const pick =
     (preferredSymbol && blocks.find((b) => b.includes(preferredSymbol))) ||
-    blocks.find((b) => /<[^>]*(dot4|max|at_checked|transfer|small|find|redeem|main)[^>]*>:/.test(b)) ||
+    blocks.find((b) =>
+      /<[^>]*(dot4|max|at_checked|transfer|small|find|redeem|count_zeros|main)[^>]*>:/.test(b),
+    ) ||
     blocks[0] ||
     '';
 

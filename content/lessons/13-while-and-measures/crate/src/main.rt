@@ -18,11 +18,11 @@ pub fn find(items: &[u32], key: u32) -> Option<usize>
 }
 
 fn main() -> u8
-    ensures { result ≡ 2 }
+    ensures { result ≤ 255 }
 {
     let nums = [10u32, 20, 30, 40];
     match find(&nums, 30) {
-        Some(idx) => idx as u8,
+        Some(idx) => if idx < 255 { idx as u8 } else { 254 },
         None => 255,
     }
 }

@@ -9,7 +9,7 @@
       {
         "path": "src/main.rt",
         "language": "rattle",
-        "content": "#![total]\n\npub fn half_sum(a: u8, b: u8) -> u8\n    ensures { result ≤ 255 }\n{\n    let (left, right) = (a / 2, b / 2);\n    prove! { left + right < 256 };\n    left + right\n}\n\nfn main() -> u8\n    ensures { result ≡ 199 }\n{\n    half_sum(200, 199)\n}\n"
+        "content": "#![total]\n\npub fn half_sum(a: u8, b: u8) -> u8\n    ensures { result ≡ a / 2 + b / 2 }\n{\n    let (left, right) = (a / 2, b / 2);\n    prove! { left + right < 256 };\n    left + right\n}\n\nfn main() -> u8\n    ensures { result ≡ 199 }\n{\n    half_sum(200, 199)\n}\n"
       },
       {
         "path": "proofs/Lib.antt",
@@ -28,7 +28,7 @@
       {
         "path": "src/main.rt",
         "language": "rattle",
-        "content": "#![total]\n\npub fn half_sum(a: u8, b: u8) -> u8\n    ensures { result ≤ 255 }\n{\n    let (left, right) = (a / 2, b / 2);\n    prove! { left + right < 256 };\n    left + right\n}\n\nfn main() -> u8 {\n    half_sum(200, 199)\n}\n"
+        "content": "#![total]\n\npub fn half_sum(a: u8, b: u8) -> u8\n    ensures { result ≡ a / 2 + b / 2 }\n{\n    let (left, right) = (a / 2, b / 2);\n    prove! { left + right < 256 };\n    left + right\n}\n\nfn main() -> u8 {\n    half_sum(200, 199)\n}\n"
       },
       {
         "path": "proofs/Lib.antt",

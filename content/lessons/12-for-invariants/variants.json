@@ -19,7 +19,7 @@
       {
         "path": "proofs/Invariants.antt",
         "language": "antt",
-        "content": "from RattleGenerated.Prelude use List, ThisTarget, length, ℕ, ◌+◌, ◌×◌, ◌≡◌, ◌≤◌\nmod invariants ⦃this_target : ThisTarget⦄ where\n\nfrom Rattle.for_invariants.crate.given use count_zeros-given\nfrom Rattle.for_invariants.specs use zeros\n\nabbrev pub count_zeros {𝓁} : count_zeros-given {𝓁, _}\ncount_zeros = record {\n  loop-x = λ now.\n    (now.count + zeros now.x-iterator ≡ zeros now.items.now)\n    × (zeros now.items.now ≤ length now.items.now);\n}\n"
+        "content": "from RattleGenerated.Prelude use List, ThisTarget, length, ℕ, ◌+◌, ◌≡◌, ◌≤◌\nmod invariants ⦃this_target : ThisTarget⦄ where\n\nfrom Rattle.for_invariants.crate.given use count_zeros-given\nfrom Rattle.for_invariants.specs use zeros\n\nabbrev pub count_zeros {𝓁} : count_zeros-given {𝓁, _}\ncount_zeros = record {\n  loop-x = λ now.\n    (now.count + zeros now.x-iterator ≡ zeros now.items.now)\n    × (zeros now.items.now ≤ length now.items.now);\n}\n"
       },
       {
         "path": "proofs/Lib.antt",

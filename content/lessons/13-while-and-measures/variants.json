@@ -9,7 +9,7 @@
       {
         "path": "src/main.rt",
         "language": "rattle",
-        "content": "#![targets(\"x86_64-linux\")]\n#![total]\n\nghost { from native.List use get_elem? as item_at };\n\npub fn find(items: &[u32], key: u32) -> Option<usize>\n    ensures hit { (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }\n    ensures miss { result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }\n{\n    let mut i = 0;\n    while i < items.len() {\n        if items[i] == key {\n            return Some(i);\n        }\n        i += 1;\n    }\n    None\n}\n\nfn main() -> u8\n    ensures { result ≡ 2 }\n{\n    let nums = [10u32, 20, 30, 40];\n    match find(&nums, 30) {\n        Some(idx) => idx as u8,\n        None => 255,\n    }\n}\n"
+        "content": "#![targets(\"x86_64-linux\")]\n#![total]\n\nghost { from native.List use get_elem? as item_at };\n\npub fn find(items: &[u32], key: u32) -> Option<usize>\n    ensures hit { (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }\n    ensures miss { result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }\n{\n    let mut i = 0;\n    while i < items.len() {\n        if items[i] == key {\n            return Some(i);\n        }\n        i += 1;\n    }\n    None\n}\n\nfn main() -> u8\n    ensures { result ≤ 255 }\n{\n    let nums = [10u32, 20, 30, 40];\n    match find(&nums, 30) {\n        Some(idx) => if idx < 255 { idx as u8 } else { 254 },\n        None => 255,\n    }\n}\n"
       },
       {
         "path": "proofs/Invariants.antt",

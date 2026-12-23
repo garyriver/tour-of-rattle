@@ -9,7 +9,7 @@
       {
         "path": "src/main.rt",
         "language": "rattle",
-        "content": "#![total]\n\npub fn abs_diff(a: u32, b: u32) -> u32\n    ensures le { a ≤ b → result ≡ b - a }\n    ensures ge { b ≤ a → result ≡ a - b }\n{\n    if a < b { b - a } else { a - b }\n}\n\npub fn double_small(n: u8) -> u16\n    ensures { result ≡ specs.twice (n as u16) }\n{\n    (n as u16) + (n as u16)\n}\n\nfn main() -> u8\n    ensures { result ≡ 25 }\n{\n    let d = abs_diff(15, 40) as u8;\n    let _two = double_small(10);\n    d\n}\n"
+        "content": "#![total]\n\npub fn abs_diff(a: u32, b: u32) -> u32\n    ensures le { a ≤ b → result ≡ b - a }\n    ensures ge { b ≤ a → result ≡ a - b }\n{\n    if a < b { b - a } else { a - b }\n}\n\npub fn double_small(n: u8) -> u16\n    ensures { result ≡ specs.twice n }\n{\n    (n as u16) + (n as u16)\n}\n\nfn main() -> u8\n    ensures { result ≡ 25 }\n{\n    let d = abs_diff(15, 40) as u8;\n    let _two = double_small(10);\n    d\n}\n"
       },
       {
         "path": "specs/Lib.antt",
@@ -33,7 +33,7 @@
       {
         "path": "src/main.rt",
         "language": "rattle",
-        "content": "#![total]\n\npub fn double_small(n: u8) -> u16\n    ensures { result ≡ specs.twice (n as u16) }\n{\n    (n as u16) + (n as u16)\n}\n\nfn main() -> u8 {\n    double_small(10) as u8\n}\n"
+        "content": "#![total]\n\npub fn double_small(n: u8) -> u16\n    ensures { result ≡ specs.twice n }\n{\n    (n as u16) + (n as u16)\n}\n\nfn main() -> u8 {\n    double_small(10) as u8\n}\n"
       },
       {
         "path": "specs/Lib.antt",

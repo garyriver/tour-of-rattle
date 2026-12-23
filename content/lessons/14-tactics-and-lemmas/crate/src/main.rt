@@ -8,7 +8,7 @@ pub fn abs_diff(a: u32, b: u32) -> u32
 }
 
 pub fn double_small(n: u8) -> u16
-    ensures { result ≡ specs.twice (n as u16) }
+    ensures { result ≡ specs.twice n }
 {
     (n as u16) + (n as u16)
 }

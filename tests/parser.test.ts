@@ -7,10 +7,11 @@ import {
 } from '../scripts/parse-rattle-output.ts';
 
 describe('Rattle & AnTT Output Parser', () => {
-  it('parses file-line compiler diagnostics', () => {
+  it('parses both colon-style and rustc-arrow compiler diagnostics', () => {
     const raw = `
 /tmp/work/crate/src/main.rt:12:5: error: unconfined call in confined function
-/tmp/work/crate/proofs/Lib.antt:8:24: note: while checking half_sum
+error: \`main\` has goals that its tactic doesn't prove
+  --> /tmp/work/crate/src/main.rt:20:1
 `;
     const diags = parseDiagnostics(raw);
     expect(diags).toHaveLength(2);
@@ -20,21 +21,34 @@ describe('Rattle & AnTT Output Parser', () => {
       line: 12,
       message: 'unconfined call in confined function',
     });
-    expect(diags[1].file).toBe('proofs/Lib.antt');
+    expect(diags[1]).toEqual({
+      severity: 'error',
+      file: 'src/main.rt',
+      line: 20,
+      message: "`main` has goals that its tactic doesn't prove",
+    });
   });
 
-  it('parses AnTT open goals and turnstiles', () => {
+  it('parses both AnTT turnstile goals and Rattle prover line goals', () => {
     const raw = `
+  --> /tmp/work/crate/src/main.rt:15:1
+    goal returns, line 18 : ⟦result ≡ 150⟧ where result = midpoint.result
 goal midpoint-overflow_add at /tmp/crate/src/main.rt:5:5
   a : ℕ
   b : ℕ
   ⊢ a + b < 256
 `;
     const goals = parseOpenGoals(raw);
-    expect(goals).toHaveLength(1);
-    expect(goals[0].name).toBe('midpoint-overflow_add');
-    expect(goals[0].location).toBe('src/main.rt:5:5');
-    expect(goals[0].target).toBe('a + b < 256');
+    expect(goals).toHaveLength(2);
+    expect(goals[0]).toEqual({
+      name: 'returns',
+      location: 'src/main.rt:18',
+      context: [],
+      target: '⟦result ≡ 150⟧ where result = midpoint.result',
+    });
+    expect(goals[1].name).toBe('midpoint-overflow_add');
+    expect(goals[1].location).toBe('src/main.rt:5:5');
+    expect(goals[1].target).toBe('a + b < 256');
   });
 
   it('extracts axioms and strips hex bytes from objdump assembly', () => {

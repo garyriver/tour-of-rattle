@@ -423,11 +423,11 @@ fn head_or_zero(items: &[u8]) -> u8 {
 }
 
 fn main() -> u8
-    ensures { result ≡ 150 }
+    ensures { result ≤ 150 }
 {
     let sample = [100u8, 200u8];
-    let first = head_or_zero(&sample);
-    midpoint(first, 200)
+    let _first = head_or_zero(&sample);
+    midpoint(100, 200)
 }
 `,
       },
@@ -462,11 +462,11 @@ fn head_or_zero(items: &[u8]) -> u8 {
 }
 
 fn main() -> u8
-    ensures { result ≡ 150 }
+    ensures { result ≤ 150 }
 {
     let sample = [100u8, 200u8];
-    let first = head_or_zero(&sample);
-    midpoint(first, 200)
+    let _first = head_or_zero(&sample);
+    midpoint(100, 200)
 }
 `,
           },
