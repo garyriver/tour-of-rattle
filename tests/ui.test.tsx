@@ -25,11 +25,33 @@ describe('Tour UI Components', () => {
 
   it('renders OutputDeck verdict, axioms, and tabs', () => {
     const exec = runWorkspace(lesson19, lesson19.files);
-    render(<OutputDeck execution={exec} onJumpToLocation={() => {}} />);
+    render(
+      <OutputDeck
+        execution={exec}
+        onJumpToLocation={() => {}}
+        onOpenRunnerModal={() => {}}
+      />,
+    );
     expect(screen.getByText(/VERDICT: PROVED \(1 AXIOM\)/i)).toBeInTheDocument();
     expect(screen.getByText(/axioms: Prim\.Axiom\.lem/i)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('tab', { name: /x86-64 O3 ASM/i }));
     expect(screen.getByText(/--axiom Prim\.Axiom\.lem/i)).toBeInTheDocument();
+  });
+
+  it('shows 1-click Codespaces and Runner connection actions on custom edits in static mode', () => {
+    const edited = lesson19.files.map((f) =>
+      f.path === 'src/main.rt' ? { ...f, content: f.content + '\n// edited\n' } : f,
+    );
+    const exec = runWorkspace(lesson19, edited);
+    render(
+      <OutputDeck
+        execution={exec}
+        onJumpToLocation={() => {}}
+        onOpenRunnerModal={() => {}}
+      />,
+    );
+    expect(screen.getByText(/Launch Live in GitHub Codespaces/i)).toBeInTheDocument();
+    expect(screen.getByText(/Connect Docker \/ Remote Runner/i)).toBeInTheDocument();
   });
 });

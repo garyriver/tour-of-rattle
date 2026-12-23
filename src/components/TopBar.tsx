@@ -1,6 +1,7 @@
-import { BookOpen, Github, Moon, Sun, Monitor, ShieldCheck } from 'lucide-react';
+import { BookOpen, Github, Moon, Sun, Monitor, Server, ShieldCheck } from 'lucide-react';
 import type { TourLesson } from '../types/tour.ts';
 import type { ThemeMode } from '../storage.ts';
+import type { RunnerStatus } from '../services/runnerClient.ts';
 import { navigateToList } from '../router.ts';
 
 interface TopBarProps {
@@ -8,7 +9,9 @@ interface TopBarProps {
   visitedCount: number;
   totalLessons: number;
   themeMode: ThemeMode;
+  runnerStatus: RunnerStatus;
   onCycleTheme: () => void;
+  onOpenRunnerModal: () => void;
 }
 
 export function TopBar({
@@ -16,7 +19,9 @@ export function TopBar({
   visitedCount,
   totalLessons,
   themeMode,
+  runnerStatus,
   onCycleTheme,
+  onOpenRunnerModal,
 }: TopBarProps) {
   const ThemeIcon = themeMode === 'dark' ? Moon : themeMode === 'light' ? Sun : Monitor;
   const themeLabel =
@@ -53,6 +58,21 @@ export function TopBar({
       </div>
 
       <div className="topbar-right">
+        <button
+          type="button"
+          className={`runner-pill ${runnerStatus.connected ? 'connected' : 'disconnected'}`}
+          onClick={onOpenRunnerModal}
+          title={
+            runnerStatus.connected
+              ? 'Connected to live x86-64 Rattle compiler & AnTT prover'
+              : 'Connect a live x86-64 Rattle runner or launch in GitHub Codespaces'
+          }
+        >
+          <span className="runner-dot" />
+          <Server size={13} />
+          <span>{runnerStatus.connected ? 'Live x86-64 Runner' : 'Connect Runner'}</span>
+        </button>
+
         <span className="progress-pill" title="Lessons explored in this browser">
           {visitedCount}/{totalLessons} explored
         </span>

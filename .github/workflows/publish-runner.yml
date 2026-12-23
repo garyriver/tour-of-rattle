@@ -1,0 +1,102 @@
+name: Build & Publish Live x86-64 Runner Image
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build-and-publish-runner:
+    name: Build, E2E-Test & Push Runner Image (linux/amd64)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build runner Docker image
+        run: |
+          docker build -f runner/Dockerfile -t ghcr.io/garyriver/tour-of-rattle-runner:latest .
+
+      - name: E2E test live custom edits & sandbox security against container
+        run: |
+          docker run -d --name rattle-runner-test -p 8787:8787 ghcr.io/garyriver/tour-of-rattle-runner:latest
+          trap 'docker rm -f rattle-runner-test' EXIT
+
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:8787/api/health | grep -q '"ok":true'; then
+              break
+            fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8787/api/health
+
+          # 1. Verify UI serves HTTP 200 inside container
+          curl -fsSI http://127.0.0.1:8787/tour-of-rattle/ | head -n 1
+
+          # 2. Live Prove & Run on a custom edited program (`check ` added to println!)
+          python3 - <<'PY'
+          import urllib.request, json
+
+          code = '''#![dialect(Rust)]
+          fn normalize(word: &str) -> String {
+              word.chars().filter(|c| c.is_alphabetic()).collect::<String>().to_lowercase()
+          }
+          fn main() {
+              let words = ["Rattle!", "Rust-like", "Proved2026"];
+              for raw in words {
+                  let clean = normalize(raw);
+                  println!("{raw} -> {clean} check ");
+              }
+          }
+          '''
+          req = urllib.request.Request(
+              "http://127.0.0.1:8787/api/run",
+              data=json.dumps({
+                  "crateName": "hello_custom",
+                  "mode": "proved",
+                  "files": [{"path": "src/main.rt", "language": "rattle", "content": code}],
+              }).encode(),
+              headers={"Content-Type": "application/json"},
+              method="POST",
+          )
+          with urllib.request.urlopen(req, timeout=60) as r:
+              body = json.loads(r.read().decode())
+              snap = body["snapshot"]
+              print("Live proved custom edit:", snap["passed"], repr(snap["stdout"]))
+              assert snap["passed"] is True
+              assert "Rattle! -> rattle check " in snap["stdout"]
+
+          # 3. Verify security rejection of include_str!
+          bad_req = urllib.request.Request(
+              "http://127.0.0.1:8787/api/run",
+              data=json.dumps({
+                  "crateName": "bad",
+                  "mode": "unproved",
+                  "files": [{"path": "src/main.rt", "language": "rattle", "content": 'fn main() { let _ = include_str!("/etc/passwd"); }'}],
+              }).encode(),
+              headers={"Content-Type": "application/json"},
+              method="POST",
+          )
+          try:
+              urllib.request.urlopen(bad_req, timeout=10)
+              raise AssertionError("Expected HTTP 400")
+          except urllib.error.HTTPError as e:
+              assert e.code == 400
+              print("Security boundary check passed (HTTP 400)")
+          PY
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push runner image to GHCR
+        run: |
+          docker push ghcr.io/garyriver/tour-of-rattle-runner:latest
+          docker tag ghcr.io/garyriver/tour-of-rattle-runner:latest ghcr.io/garyriver/tour-of-rattle-runner:${{ github.sha }}
+          docker push ghcr.io/garyriver/tour-of-rattle-runner:${{ github.sha }}

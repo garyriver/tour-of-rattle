@@ -1,0 +1,16 @@
+{
+  "name": "Tour of Rattle (Live x86-64 Prover)",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm",
+  "postCreateCommand": "sudo apt-get update && sudo apt-get install -y --no-install-recommends binutils bubblewrap gcc libc6-dev zstd && curl -fsSL https://raw.githubusercontent.com/mikamika06/rattleup/main/install.sh | sh && npm install -g pnpm@12 && pnpm install --no-frozen-lockfile && pnpm build",
+  "postAttachCommand": "export PATH=\"$HOME/.rattle/bin:$PATH\" && pnpm start:runner",
+  "forwardPorts": [8787],
+  "portsAttributes": {
+    "8787": {
+      "label": "Tour of Rattle (Live x86-64 Prover UI)",
+      "onAutoForward": "openBrowser"
+    }
+  },
+  "remoteEnv": {
+    "PATH": "${containerEnv:HOME}/.rattle/bin:${containerEnv:PATH}"
+  }
+}

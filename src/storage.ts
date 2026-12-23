@@ -1,5 +1,6 @@
 const VISITED_KEY = 'tour-of-rattle:visited-v1';
 const THEME_KEY = 'tour-of-rattle:theme-v1';
+const RUNNER_URL_KEY = 'tour-of-rattle:runner-url-v1';
 
 export type ThemeMode = 'dark' | 'light' | 'auto';
 
@@ -48,4 +49,25 @@ export function applyThemeMode(mode: ThemeMode): 'dark' | 'light' {
   const resolved: 'dark' | 'light' = mode === 'auto' ? (prefersDark ? 'dark' : 'light') : mode;
   document.documentElement.setAttribute('data-theme', resolved);
   return resolved;
+}
+
+export function loadStoredRunnerUrl(): string {
+  try {
+    return (window.localStorage.getItem(RUNNER_URL_KEY) || '').trim();
+  } catch {
+    return '';
+  }
+}
+
+export function saveStoredRunnerUrl(url: string): void {
+  try {
+    const trimmed = url.trim().replace(/\/+$/, '');
+    if (trimmed) {
+      window.localStorage.setItem(RUNNER_URL_KEY, trimmed);
+    } else {
+      window.localStorage.removeItem(RUNNER_URL_KEY);
+    }
+  } catch {
+    // ignore
+  }
 }

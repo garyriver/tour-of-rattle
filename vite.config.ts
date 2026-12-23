@@ -4,6 +4,12 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   base: '/tour-of-rattle/',
   plugins: [react()],
+  server: {
+    proxy: {
+      '/api': 'http://127.0.0.1:8787',
+      '/tour-of-rattle/api': 'http://127.0.0.1:8787',
+    },
+  },
   build: {
     rollupOptions: {
       output: {

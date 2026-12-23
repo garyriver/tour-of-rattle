@@ -3,11 +3,14 @@ import {
   AlertTriangle,
   Check,
   CheckCircle2,
+  Cloud,
   Copy,
   Cpu,
   FileWarning,
+  Plug,
   Terminal,
   XCircle,
+  Zap,
 } from 'lucide-react';
 import type { RunExecutionResult } from '../services/runnerClient.ts';
 
@@ -16,13 +19,20 @@ type DeckTab = 'verdict' | 'diagnostics' | 'output' | 'asm';
 interface OutputDeckProps {
   execution: RunExecutionResult;
   onJumpToLocation: (file: string, line: number) => void;
+  onOpenRunnerModal: () => void;
 }
 
-export function OutputDeck({ execution, onJumpToLocation }: OutputDeckProps) {
+const CODESPACES_URL = 'https://codespaces.new/garyriver/tour-of-rattle?quickstart=1';
+
+export function OutputDeck({
+  execution,
+  onJumpToLocation,
+  onOpenRunnerModal,
+}: OutputDeckProps) {
   const [activeTab, setActiveTab] = useState<DeckTab>('verdict');
   const [copied, setCopied] = useState(false);
 
-  const { snapshot, isCustomEdit, cliCommand } = execution;
+  const { snapshot, isCustomEdit, isLiveResult, cliCommand } = execution;
   const { verdict, openGoals, diagnostics, stdout, returnStatus, assembly, durationMs } = snapshot;
 
   const isWeakWarning =
@@ -35,12 +45,16 @@ export function OutputDeck({ execution, onJumpToLocation }: OutputDeckProps) {
 
   if (isCustomEdit) {
     bannerClass = 'status-custom';
-    statusTitle = 'CUSTOM EDIT — LOCAL X86-64 VERIFICATION';
-    StatusIcon = AlertTriangle;
+    statusTitle = 'STATIC MODE — CONNECT LIVE X86-64 RUNNER TO COMPILE EDITS';
+    StatusIcon = Plug;
   } else if (!snapshot.passed) {
     bannerClass = 'status-failed';
     statusTitle = 'VERIFICATION FAILED — NO BINARY EMITTED';
     StatusIcon = XCircle;
+  } else if (snapshot.mode === 'unproved') {
+    bannerClass = 'status-custom';
+    statusTitle = 'FAST RUN (--UNPROVED) — EXECUTED WITHOUT PROOFS';
+    StatusIcon = Zap;
   } else if (isWeakWarning) {
     bannerClass = 'status-warning';
     statusTitle = 'VERDICT: PROVED (UNDER-SPECIFIED CONTRACT)';
@@ -73,10 +87,12 @@ export function OutputDeck({ execution, onJumpToLocation }: OutputDeckProps) {
           )}
         </div>
         <div className="deck-banner-right">
-          {snapshot.verifiedByCi ? (
+          {isLiveResult ? (
+            <span className="ci-badge verified">Live x86-64 Rattle</span>
+          ) : snapshot.verifiedByCi ? (
             <span className="ci-badge verified">x86-64 CI Verified</span>
           ) : (
-            <span className="ci-badge preset">Recorded Rattle Snapshot</span>
+            <span className="ci-badge preset">Static Mode</span>
           )}
         </div>
       </div>
@@ -103,7 +119,7 @@ export function OutputDeck({ execution, onJumpToLocation }: OutputDeckProps) {
           <FileWarning size={13} />
           <span>Diagnostics</span>
           {diagnostics.length > 0 && (
-            <span className={`tab-count ${snapshot.passed ? 'neutral' : 'danger'}`}>
+            <span className={`tab-count ${snapshot.passed || isCustomEdit ? 'neutral' : 'danger'}`}>
               {diagnostics.length}
             </span>
           )}
@@ -135,62 +151,95 @@ export function OutputDeck({ execution, onJumpToLocation }: OutputDeckProps) {
       <div className="deck-body">
         {activeTab === 'verdict' && (
           <div className="verdict-view">
-            <div className="verdict-summary-grid">
-              <div className="verdict-kv">
-                <span className="kv-label">Guarantee</span>
-                <span className="kv-val">{verdict.guarantee}</span>
+            {isCustomEdit ? (
+              <div className="live-connect-callout">
+                <p>
+                  You modified the code from the CI-verified preset. Because GitHub Pages is static,
+                  connect an <code>x86-64</code> Rattle runner to compile, prove, and run custom
+                  edits live:
+                </p>
+                <div className="live-connect-actions">
+                  <a
+                    href={CODESPACES_URL}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="primary-cta modal-cta-link"
+                  >
+                    <Cloud size={15} />
+                    <span>Launch Live in GitHub Codespaces</span>
+                  </a>
+                  <button
+                    type="button"
+                    className="toolbar-icon-btn"
+                    onClick={onOpenRunnerModal}
+                  >
+                    <Plug size={14} />
+                    <span>Connect Docker / Remote Runner…</span>
+                  </button>
+                </div>
               </div>
-              <div className="verdict-badges">
-                <span className={`prop-chip ${verdict.total ? 'on' : 'off'}`}>
-                  total: {verdict.total ? 'yes' : 'no'}
-                </span>
-                <span className={`prop-chip ${verdict.neverPanics ? 'on' : 'off'}`}>
-                  never_panics: {verdict.neverPanics ? 'yes' : 'no'}
-                </span>
-                <span className="prop-chip neutral">io: {verdict.ioPolicy}</span>
-                <span className={`prop-chip ${verdict.axioms.length === 0 ? 'on' : 'warn'}`}>
-                  axioms: {verdict.axioms.length === 0 ? 'none (0)' : verdict.axioms.join(', ')}
-                </span>
-              </div>
-            </div>
-
-            {openGoals.length > 0 ? (
-              <div className="goals-section">
-                <h4>Open AnTT Proof Goals ({openGoals.length})</h4>
-                {openGoals.map((goal) => (
-                  <div key={goal.name} className="goal-card">
-                    <div className="goal-card-header">
-                      <code>{goal.name}</code>
-                      {goal.location && (
-                        <button
-                          type="button"
-                          className="loc-link"
-                          onClick={() => {
-                            const [file, lineStr] = goal.location!.split(':');
-                            onJumpToLocation(file, Number(lineStr) || 1);
-                          }}
-                        >
-                          {goal.location}
-                        </button>
-                      )}
-                    </div>
-                    {goal.context.length > 0 && (
-                      <pre className="goal-context">{goal.context.join('\n')}</pre>
-                    )}
-                    <div className="goal-turnstile">
-                      <span className="turnstile-sym">⊢</span>
-                      <code>{goal.target}</code>
-                    </div>
-                    {goal.hint && <p className="goal-hint">Hint: {goal.hint}</p>}
-                  </div>
-                ))}
-              </div>
-            ) : snapshot.passed ? (
-              <p className="all-closed-note">
-                All MIR proof obligations and contract clauses discharged (0 open goals).
-              </p>
             ) : (
-              <pre className="raw-log-box">{snapshot.rawLog}</pre>
+              <>
+                <div className="verdict-summary-grid">
+                  <div className="verdict-kv">
+                    <span className="kv-label">Guarantee</span>
+                    <span className="kv-val">{verdict.guarantee}</span>
+                  </div>
+                  <div className="verdict-badges">
+                    <span className={`prop-chip ${verdict.total ? 'on' : 'off'}`}>
+                      total: {verdict.total ? 'yes' : 'no'}
+                    </span>
+                    <span className={`prop-chip ${verdict.neverPanics ? 'on' : 'off'}`}>
+                      never_panics: {verdict.neverPanics ? 'yes' : 'no'}
+                    </span>
+                    <span className="prop-chip neutral">io: {verdict.ioPolicy}</span>
+                    <span className={`prop-chip ${verdict.axioms.length === 0 ? 'on' : 'warn'}`}>
+                      axioms: {verdict.axioms.length === 0 ? 'none (0)' : verdict.axioms.join(', ')}
+                    </span>
+                  </div>
+                </div>
+
+                {openGoals.length > 0 ? (
+                  <div className="goals-section">
+                    <h4>Open AnTT Proof Goals ({openGoals.length})</h4>
+                    {openGoals.map((goal) => (
+                      <div key={goal.name} className="goal-card">
+                        <div className="goal-card-header">
+                          <code>{goal.name}</code>
+                          {goal.location && (
+                            <button
+                              type="button"
+                              className="loc-link"
+                              onClick={() => {
+                                const [file, lineStr] = goal.location!.split(':');
+                                onJumpToLocation(file, Number(lineStr) || 1);
+                              }}
+                            >
+                              {goal.location}
+                            </button>
+                          )}
+                        </div>
+                        {goal.context.length > 0 && (
+                          <pre className="goal-context">{goal.context.join('\n')}</pre>
+                        )}
+                        <div className="goal-turnstile">
+                          <span className="turnstile-sym">⊢</span>
+                          <code>{goal.target}</code>
+                        </div>
+                        {goal.hint && <p className="goal-hint">Hint: {goal.hint}</p>}
+                      </div>
+                    ))}
+                  </div>
+                ) : snapshot.passed ? (
+                  <p className="all-closed-note">
+                    {snapshot.mode === 'unproved'
+                      ? 'Compiled and executed with --unproved. Click "Prove & Run" to verify contracts with AnTT.'
+                      : 'All MIR proof obligations and contract clauses discharged (0 open goals).'}
+                  </p>
+                ) : (
+                  <pre className="raw-log-box">{snapshot.rawLog}</pre>
+                )}
+              </>
             )}
           </div>
         )}
@@ -223,7 +272,9 @@ export function OutputDeck({ execution, onJumpToLocation }: OutputDeckProps) {
           <div className="output-view">
             {!snapshot.passed ? (
               <p className="empty-state">
-                No executable was produced because proof or compilation failed.
+                {isCustomEdit
+                  ? 'Connect a Live x86-64 Runner to execute edited code and view stdout.'
+                  : 'No executable was produced because proof or compilation failed.'}
               </p>
             ) : (
               <>

@@ -1,12 +1,13 @@
 {
   "name": "tour-of-rattle",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "An interactive Tour of Rattle — Anthropic's formally verified Rust-like language and AnTT proof assistant",
   "scripts": {
     "build:content": "tsx scripts/build-content.ts",
     "dev": "pnpm run build:content && vite",
+    "start:runner": "tsx runner/server.ts",
     "typecheck": "tsc --noEmit",
     "build": "pnpm run build:content && tsc --noEmit && vite build",
     "preview": "vite preview",

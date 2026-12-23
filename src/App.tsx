@@ -3,17 +3,27 @@ import type { CurriculumIndex, LessonFile, TourLesson } from './types/tour.ts';
 import { navigateToLesson, parseHashRoute, type Route } from './router.ts';
 import {
   applyThemeMode,
+  loadStoredRunnerUrl,
   loadThemeMode,
   loadVisitedSlugs,
   markSlugVisited,
+  saveStoredRunnerUrl,
   type ThemeMode,
 } from './storage.ts';
-import { runWorkspace, type RunExecutionResult } from './services/runnerClient.ts';
+import {
+  checkRunnerEndpoint,
+  discoverRunner,
+  runWorkspace,
+  runWorkspaceLive,
+  type RunExecutionResult,
+  type RunnerStatus,
+} from './services/runnerClient.ts';
 import { TopBar } from './components/TopBar.tsx';
 import { LessonList } from './components/LessonList.tsx';
 import { LessonPane } from './components/LessonPane.tsx';
 import { WorkspaceEditor } from './components/WorkspaceEditor.tsx';
 import { OutputDeck } from './components/OutputDeck.tsx';
+import { RunnerModal } from './components/RunnerModal.tsx';
 
 const lessonCache = new Map<string, TourLesson>();
 
@@ -27,9 +37,17 @@ export function App() {
   const [activeFilePath, setActiveFilePath] = useState<string>('src/main.rt');
   const [activePresetId, setActivePresetId] = useState<string | null>('verified');
   const [execution, setExecution] = useState<RunExecutionResult | null>(null);
+  const [isRunning, setIsRunning] = useState<boolean>(false);
   const [jumpTarget, setJumpTarget] = useState<{ file: string; line: number; seq: number } | null>(
     null,
   );
+
+  const [runnerStatus, setRunnerStatus] = useState<RunnerStatus>({
+    connected: false,
+    baseUrl: null,
+  });
+  const [storedRunnerUrl, setStoredRunnerUrl] = useState<string>(() => loadStoredRunnerUrl());
+  const [runnerModalOpen, setRunnerModalOpen] = useState<boolean>(false);
 
   const [visited, setVisited] = useState<Set<string>>(() => loadVisitedSlugs());
   const [themeMode, setThemeMode] = useState<ThemeMode>(() => loadThemeMode());
@@ -39,10 +57,18 @@ export function App() {
 
   const filesRef = useRef(files);
   const lessonRef = useRef(lesson);
+  const runnerStatusRef = useRef(runnerStatus);
   filesRef.current = files;
   lessonRef.current = lesson;
+  runnerStatusRef.current = runnerStatus;
 
-  // Load curriculum index once
+  // Auto-discover live runner (Codespaces same-origin, VITE_RUNNER_URL, or local 127.0.0.1:8787)
+  useEffect(() => {
+    discoverRunner(storedRunnerUrl).then((status) => {
+      setRunnerStatus(status);
+    });
+  }, [storedRunnerUrl]);
+
   useEffect(() => {
     const base = import.meta.env.BASE_URL || '/';
     fetch(`${base}data/curriculum.json`)
@@ -56,14 +82,12 @@ export function App() {
       });
   }, []);
 
-  // Listen to URL hash changes
   useEffect(() => {
     const onHash = () => setRoute(parseHashRoute(window.location.hash));
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
-  // Keyboard Alt+Left / Alt+Right lesson navigation
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!e.altKey || !lessonRef.current) return;
@@ -90,7 +114,6 @@ export function App() {
     document.title = `${loaded.title} — A Tour of Rattle`;
   }, []);
 
-  // Load active lesson JSON when route changes
   useEffect(() => {
     if (route.kind === 'list') {
       setLesson(null);
@@ -126,6 +149,23 @@ export function App() {
     setResolvedDark(applyThemeMode(next) === 'dark');
   };
 
+  const handleConnectUrl = async (url: string): Promise<boolean> => {
+    const status = await checkRunnerEndpoint(url);
+    if (status.connected) {
+      saveStoredRunnerUrl(url);
+      setStoredRunnerUrl(url.trim().replace(/\/+$/, ''));
+      setRunnerStatus(status);
+      return true;
+    }
+    return false;
+  };
+
+  const handleDisconnectRunner = () => {
+    saveStoredRunnerUrl('');
+    setStoredRunnerUrl('');
+    setRunnerStatus({ connected: false, baseUrl: null });
+  };
+
   const handleChangeFileContent = useCallback((path: string, content: string) => {
     setFiles((prev) => prev.map((f) => (f.path === path ? { ...f, content } : f)));
     setActivePresetId(null);
@@ -151,12 +191,67 @@ export function App() {
     handleSelectPreset('verified');
   }, [handleSelectPreset]);
 
-  const handleProveAndRun = useCallback(() => {
-    if (!lessonRef.current) return;
-    const res = runWorkspace(lessonRef.current, filesRef.current);
-    setActivePresetId(res.matchedPresetId);
-    setExecution(res);
+  const executeWithMode = useCallback(async (mode: 'proved' | 'unproved') => {
+    const currentLesson = lessonRef.current;
+    if (!currentLesson) return;
+
+    const currentFiles = filesRef.current;
+    const presetCheck = runWorkspace(currentLesson, currentFiles);
+
+    // Instant response if unmodified preset in proved mode and not forcing unproved
+    if (mode === 'proved' && !presetCheck.isCustomEdit) {
+      setActivePresetId(presetCheck.matchedPresetId);
+      setExecution(presetCheck);
+      return;
+    }
+
+    const live = runnerStatusRef.current;
+    if (live.connected && live.baseUrl !== null) {
+      setIsRunning(true);
+      try {
+        const liveRes = await runWorkspaceLive(
+          currentLesson,
+          currentFiles,
+          mode,
+          live.baseUrl,
+        );
+        setActivePresetId(null);
+        setExecution(liveRes);
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : String(err);
+        setExecution({
+          ...presetCheck,
+          isCustomEdit: false,
+          isLiveResult: true,
+          snapshot: {
+            ...presetCheck.snapshot,
+            passed: false,
+            verdict: {
+              ...presetCheck.snapshot.verdict,
+              status: 'failed',
+              guarantee: `Runner request failed: ${msg}`,
+            },
+            diagnostics: [{ severity: 'error', file: 'src/main.rt', line: 1, message: msg }],
+          },
+        });
+      } finally {
+        setIsRunning(false);
+      }
+      return;
+    }
+
+    // Static fallback when no live runner is connected
+    setActivePresetId(presetCheck.matchedPresetId);
+    setExecution(presetCheck);
   }, []);
+
+  const handleProveAndRun = useCallback(() => {
+    void executeWithMode('proved');
+  }, [executeWithMode]);
+
+  const handleFastRun = useCallback(() => {
+    void executeWithMode('unproved');
+  }, [executeWithMode]);
 
   const handleJumpToLocation = useCallback(
     (file: string, line: number) => {
@@ -196,7 +291,9 @@ export function App() {
         visitedCount={visited.size}
         totalLessons={curriculum?.totalLessons ?? 20}
         themeMode={themeMode}
+        runnerStatus={runnerStatus}
         onCycleTheme={handleCycleTheme}
+        onOpenRunnerModal={() => setRunnerModalOpen(true)}
       />
 
       {route.kind === 'list' ? (
@@ -220,19 +317,35 @@ export function App() {
               activePresetId={activePresetId}
               variants={lesson.variants}
               isDark={resolvedDark}
+              isLiveConnected={runnerStatus.connected}
+              isRunning={isRunning}
               jumpTarget={jumpTarget}
               onSelectFile={setActiveFilePath}
               onChangeFileContent={handleChangeFileContent}
               onSelectPreset={handleSelectPreset}
               onReset={handleReset}
               onProveAndRun={handleProveAndRun}
+              onFastRun={handleFastRun}
             />
-            <OutputDeck execution={execution} onJumpToLocation={handleJumpToLocation} />
+            <OutputDeck
+              execution={execution}
+              onJumpToLocation={handleJumpToLocation}
+              onOpenRunnerModal={() => setRunnerModalOpen(true)}
+            />
           </div>
         </div>
       ) : (
         <div className="loading-box">Loading lesson…</div>
       )}
+
+      <RunnerModal
+        open={runnerModalOpen}
+        runnerStatus={runnerStatus}
+        initialUrl={storedRunnerUrl}
+        onClose={() => setRunnerModalOpen(false)}
+        onConnectUrl={handleConnectUrl}
+        onDisconnect={handleDisconnectRunner}
+      />
     </div>
   );
 }

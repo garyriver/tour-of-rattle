@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { EditorState } from '@codemirror/state';
 import { EditorView, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter } from '@codemirror/view';
 import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
-import { Play, RotateCcw } from 'lucide-react';
+import { Play, RotateCcw, Zap } from 'lucide-react';
 import type { LessonFile, LessonVariant } from '../types/tour.ts';
 import { createEditorExtensions } from '../editor/syntax.ts';
 
@@ -28,12 +28,15 @@ interface WorkspaceEditorProps {
   activePresetId: string | null;
   variants: LessonVariant[];
   isDark: boolean;
+  isLiveConnected: boolean;
+  isRunning: boolean;
   jumpTarget: { file: string; line: number; seq: number } | null;
   onSelectFile: (path: string) => void;
   onChangeFileContent: (path: string, content: string) => void;
   onSelectPreset: (variantId: string) => void;
   onReset: () => void;
   onProveAndRun: () => void;
+  onFastRun: () => void;
 }
 
 export function WorkspaceEditor({
@@ -43,12 +46,15 @@ export function WorkspaceEditor({
   activePresetId,
   variants,
   isDark,
+  isLiveConnected,
+  isRunning,
   jumpTarget,
   onSelectFile,
   onChangeFileContent,
   onSelectPreset,
   onReset,
   onProveAndRun,
+  onFastRun,
 }: WorkspaceEditorProps) {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const viewRef = useRef<EditorView | null>(null);
@@ -63,7 +69,6 @@ export function WorkspaceEditor({
   const activeFile = files.find((f) => f.path === activeFilePath) ?? files[0];
   const baseMap = new Map(baselineFiles.map((f) => [f.path, f.content]));
 
-  // Recreate CodeMirror state when active file path or theme changes
   useEffect(() => {
     if (!hostRef.current || !activeFile) return;
 
@@ -106,11 +111,9 @@ export function WorkspaceEditor({
       view.destroy();
       viewRef.current = null;
     };
-    // Intentionally re-init on file tab or theme switch; external preset resets sync below
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeFile?.path, activeFile?.language, isDark]);
 
-  // Sync external content changes (preset switch / Reset) without losing cursor on ordinary typing
   useEffect(() => {
     const view = viewRef.current;
     if (!view || !activeFile) return;
@@ -122,7 +125,6 @@ export function WorkspaceEditor({
     }
   }, [activeFile?.content, activeFile]);
 
-  // Jump to diagnostic line when clicked
   useEffect(() => {
     if (!jumpTarget || !viewRef.current) return;
     if (jumpTarget.file !== activeFilePath) return;
@@ -166,7 +168,9 @@ export function WorkspaceEditor({
               >
                 <span className={`lang-dot lang-${file.language}`} />
                 <span>{file.path}</span>
-                {isModified && <span className="modified-dot" title="Modified from Verified baseline" />}
+                {isModified && (
+                  <span className="modified-dot" title="Modified from Verified baseline" />
+                )}
               </button>
             );
           })}
@@ -191,20 +195,35 @@ export function WorkspaceEditor({
             type="button"
             className="toolbar-icon-btn"
             onClick={onReset}
+            disabled={isRunning}
             title="Reset crate to Verified baseline"
           >
             <RotateCcw size={14} />
             <span>Reset</span>
           </button>
 
+          {isLiveConnected && (
+            <button
+              type="button"
+              className="toolbar-icon-btn fast-run-btn"
+              onClick={onFastRun}
+              disabled={isRunning}
+              title="Compile & run quickly with --unproved (~50ms, skips AnTT proofs)"
+            >
+              <Zap size={14} />
+              <span>Fast Run</span>
+            </button>
+          )}
+
           <button
             type="button"
             className="prove-run-btn"
             onClick={onProveAndRun}
+            disabled={isRunning}
             title="Verify contracts with AnTT and run binary (Ctrl+Enter)"
           >
             <Play size={14} fill="currentColor" />
-            <span>Prove &amp; Run</span>
+            <span>{isRunning ? 'Proving…' : 'Prove & Run'}</span>
           </button>
         </div>
       </div>
