@@ -4,11 +4,15 @@ use crate::machine::*;
 use crate::sysnames::SYSCALL_NAMES;
 use std::collections::{HashMap, VecDeque};
 
+mod files;
+
 pub trait Host {
     fn write(&mut self, fd: i32, data: &[u8]);
     fn mono_ns(&mut self) -> u64;
     fn wall_ns(&mut self) -> u64;
     fn random(&mut self, buf: &mut [u8]);
+    /// Fills `into` from a mounted file. The range is always inside the file.
+    fn read_file(&mut self, _id: u32, _offset: u64, _into: &mut [u8]) {}
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -328,6 +332,7 @@ pub struct Emu<H: Host> {
     cols: u16,
     rows: u16,
     fds: Vec<u8>,
+    pub files: files::Files,
     pub icount: u64,
     done: Option<Status>,
     lenient: bool,
@@ -492,6 +497,7 @@ impl<H: Host> Emu<H> {
             cols: cfg.cols,
             rows: cfg.rows,
             fds: vec![0, 1, 2],
+            files: files::Files::default(),
             icount: 0,
             done: None,
             lenient: cfg.lenient,
@@ -910,6 +916,9 @@ impl<H: Host> Emu<H> {
     }
 
     fn sys(&mut self, nr: u64, a: [u64; 6]) -> Sys {
+        if let Some(r) = self.file_call(nr, a) {
+            return Sys::Ret(r);
+        }
         let cur = self.cur;
         let r: i64 = match nr {
             0 => match self.fd_kind(a[0]) {

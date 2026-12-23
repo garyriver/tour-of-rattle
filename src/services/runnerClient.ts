@@ -1,9 +1,12 @@
 import type { LessonFile, TourLesson, VerificationSnapshot } from '../types/tour.ts';
+import type { BrowserBuildState } from './browserCompiler.ts';
 
 export interface RunExecutionResult {
   matchedPresetId: string | null;
   isCustomEdit: boolean;
   isLiveResult: boolean;
+  /** Set only for a build in the browser, which never checks a proof. */
+  browserBuild?: BrowserBuildState;
   changedFiles: string[];
   snapshot: VerificationSnapshot;
   cliCommand: string;

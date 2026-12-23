@@ -17,5 +17,5 @@
     "noFallthroughCasesInSwitch": true,
     "types": ["node", "vite/client", "vitest/globals"]
   },
-  "include": ["src", "scripts", "runner", "tests", "vite.config.ts"]
+  "include": ["src", "scripts", "runner", "tests", "e2e", "vite.config.ts", "playwright.config.ts"]
 }

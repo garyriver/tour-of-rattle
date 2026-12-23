@@ -36,10 +36,23 @@ jobs:
       - name: Prove all verified crates and confirm broken variants fail
         run: bash scripts/verify-crates.sh --capture-snapshots
 
+      - name: Pack the browser compiler
+        run: pnpm build:toolchain
+
+      - name: Test the emulator and compare every lesson with native Rattle
+        run: |
+          (cd emulator && cargo test --locked)
+          pnpm check:browser
+
       - name: Run test suite and build check
         run: |
           pnpm test
           pnpm build
+
+      - name: Test the browser compiler in Chromium, Firefox and WebKit
+        run: |
+          pnpm exec playwright install --with-deps
+          pnpm test:e2e
 
       - name: Upload x86-64 verification snapshots
         uses: actions/upload-artifact@v4

@@ -12,27 +12,40 @@ import {
   XCircle,
   Zap,
 } from 'lucide-react';
+import type { BrowserBuildState } from '../services/browserCompiler.ts';
 import type { RunExecutionResult } from '../services/runnerClient.ts';
 
 type DeckTab = 'verdict' | 'diagnostics' | 'output' | 'asm';
 
 interface OutputDeckProps {
   execution: RunExecutionResult;
+  /** What a browser build is doing now. It hides the last result until the build ends. */
+  progress?: string | null;
   onJumpToLocation: (file: string, line: number) => void;
   onOpenRunnerModal: () => void;
 }
 
 const CODESPACES_URL = 'https://codespaces.new/garyriver/tour-of-rattle?quickstart=1';
 
+/** No browser build checks a proof, so none of these may read as a verdict. */
+const BROWSER_BANNERS: Record<BrowserBuildState, { title: string; className: string }> = {
+  ran: { title: 'COMPILED AND RAN — NOT PROVED', className: 'status-custom' },
+  'program-stopped': { title: 'COMPILED, THEN STOPPED — NOT PROVED', className: 'status-warning' },
+  'compile-error': { title: 'COMPILE ERROR — NO EXECUTABLE', className: 'status-failed' },
+  cancelled: { title: 'STOPPED', className: 'status-custom' },
+  unavailable: { title: 'THE BROWSER COMPILER COULD NOT RUN', className: 'status-warning' },
+};
+
 export function OutputDeck({
   execution,
+  progress = null,
   onJumpToLocation,
   onOpenRunnerModal,
 }: OutputDeckProps) {
   const [activeTab, setActiveTab] = useState<DeckTab>('verdict');
   const [copied, setCopied] = useState(false);
 
-  const { snapshot, isCustomEdit, isLiveResult, cliCommand } = execution;
+  const { snapshot, isCustomEdit, isLiveResult, browserBuild, cliCommand } = execution;
   const { verdict, openGoals, diagnostics, stdout, returnStatus, assembly, durationMs } = snapshot;
 
   const isWeakWarning =
@@ -43,7 +56,11 @@ export function OutputDeck({
   let statusTitle = 'VERDICT: PROVED';
   let StatusIcon = CheckCircle2;
 
-  if (isCustomEdit) {
+  if (browserBuild) {
+    bannerClass = BROWSER_BANNERS[browserBuild].className;
+    statusTitle = BROWSER_BANNERS[browserBuild].title;
+    StatusIcon = browserBuild === 'compile-error' ? XCircle : AlertTriangle;
+  } else if (isCustomEdit) {
     bannerClass = 'status-custom';
     statusTitle = 'STATIC MODE — CONNECT LIVE X86-64 RUNNER TO COMPILE EDITS';
     StatusIcon = Plug;
@@ -75,6 +92,41 @@ export function OutputDeck({
     }
   };
 
+  const runnerActions = (
+    <div className="live-connect-actions">
+      <a
+        href={CODESPACES_URL}
+        target="_blank"
+        rel="noreferrer"
+        className="primary-cta modal-cta-link"
+      >
+        <Cloud size={15} />
+        <span>Launch Live in GitHub Codespaces</span>
+      </a>
+      <button
+        type="button"
+        className="toolbar-icon-btn"
+        onClick={onOpenRunnerModal}
+      >
+        <Plug size={14} />
+        <span>Connect Docker / Remote Runner…</span>
+      </button>
+    </div>
+  );
+
+  if (progress) {
+    return (
+      <section className="output-deck" aria-label="Verification results and output">
+        <div className="deck-banner status-custom" role="status">
+          <div className="deck-banner-left">
+            <Cpu size={17} />
+            <strong>{progress}</strong>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className="output-deck" aria-label="Verification results and output">
       <div className={`deck-banner ${bannerClass}`}>
@@ -87,7 +139,9 @@ export function OutputDeck({
           )}
         </div>
         <div className="deck-banner-right">
-          {isLiveResult ? (
+          {browserBuild ? (
+            <span className="ci-badge preset">In Your Browser</span>
+          ) : isLiveResult ? (
             <span className="ci-badge verified">Live x86-64 Rattle</span>
           ) : snapshot.verifiedByCi ? (
             <span className="ci-badge verified">x86-64 CI Verified</span>
@@ -105,7 +159,7 @@ export function OutputDeck({
           className={`deck-tab ${activeTab === 'verdict' ? 'active' : ''}`}
           onClick={() => setActiveTab('verdict')}
         >
-          <span>Verdict &amp; Goals</span>
+          <span>{browserBuild ? 'Result' : 'Verdict & Goals'}</span>
           {openGoals.length > 0 && <span className="tab-count danger">{openGoals.length}</span>}
         </button>
 
@@ -151,32 +205,26 @@ export function OutputDeck({
       <div className="deck-body">
         {activeTab === 'verdict' && (
           <div className="verdict-view">
-            {isCustomEdit ? (
+            {browserBuild ? (
+              <div className="live-connect-callout">
+                {snapshot.passed && stdout && <pre className="raw-log-box">{stdout}</pre>}
+                {!snapshot.passed && <pre className="raw-log-box">{snapshot.rawLog}</pre>}
+                <p>
+                  {snapshot.passed && <strong>{verdict.guarantee} </strong>}
+                  {snapshot.passed
+                    ? 'A bug that breaks a contract can still compile and run here. To check your proofs, use a live runner:'
+                    : 'The browser compiles and runs your edits. To also check your proofs, use a live runner:'}
+                </p>
+                {runnerActions}
+              </div>
+            ) : isCustomEdit ? (
               <div className="live-connect-callout">
                 <p>
                   You modified the code from the CI-verified preset. Because GitHub Pages is static,
                   connect an <code>x86-64</code> Rattle runner to compile, prove, and run custom
                   edits live:
                 </p>
-                <div className="live-connect-actions">
-                  <a
-                    href={CODESPACES_URL}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="primary-cta modal-cta-link"
-                  >
-                    <Cloud size={15} />
-                    <span>Launch Live in GitHub Codespaces</span>
-                  </a>
-                  <button
-                    type="button"
-                    className="toolbar-icon-btn"
-                    onClick={onOpenRunnerModal}
-                  >
-                    <Plug size={14} />
-                    <span>Connect Docker / Remote Runner…</span>
-                  </button>
-                </div>
+                {runnerActions}
               </div>
             ) : (
               <>
@@ -272,7 +320,9 @@ export function OutputDeck({
           <div className="output-view">
             {!snapshot.passed ? (
               <p className="empty-state">
-                {isCustomEdit
+                {browserBuild
+                  ? 'No program ran.'
+                  : isCustomEdit
                   ? 'Connect a Live x86-64 Runner to execute edited code and view stdout.'
                   : 'No executable was produced because proof or compilation failed.'}
               </p>

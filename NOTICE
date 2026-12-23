@@ -14,6 +14,16 @@ tour adapt or quote code from Anthropic's Rattle research preview
 (https://github.com/anthropics/rattle, commit 3237c1496bb7566637d2bacf51c67d8c984d4e56):
   Copyright 2026 Anthropic PBC — Licensed under the Apache License, Version 2.0.
 
+The published site also serves, unmodified, the Rattle compiler binary and the
+compiled standard library files of the same commit, as built by
+https://github.com/mikamika06/rattleup. They carry the same copyright and license.
+Their third-party notices are on the site under toolchain/licenses/.
+
+The folder emulator/ is derived from https://github.com/mikamika06/elf-in-browser
+(commit 7bb2852):
+  Copyright (c) 2026 elf-in-browser contributors — Licensed under the MIT License.
+  See emulator/LICENSE.
+
 This is an independent educational project. It is not affiliated with, sponsored
 by, or endorsed by Anthropic PBC. Upstream Rattle and AnTT are unmaintained,
 unaudited research previews and must not be used in production.
