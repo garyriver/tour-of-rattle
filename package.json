@@ -6,12 +6,15 @@
   "description": "An interactive Tour of Rattle — Anthropic's formally verified Rust-like language and AnTT proof assistant",
   "scripts": {
     "build:content": "tsx scripts/build-content.ts",
+    "build:toolchain": "tsx scripts/build-browser-toolchain.ts",
+    "check:browser": "tsx scripts/check-browser-compiler.ts",
     "dev": "pnpm run build:content && vite",
     "start:runner": "tsx runner/server.ts",
     "typecheck": "tsc --noEmit",
     "build": "pnpm run build:content && tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "pnpm run build:content && vitest run"
+    "test": "pnpm run build:content && vitest run",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@codemirror/commands": "^6.8.0",
@@ -25,6 +28,7 @@
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
+    "@playwright/test": "1.56.0",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.2.0",
     "@types/node": "^22.13.4",

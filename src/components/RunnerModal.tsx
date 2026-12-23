@@ -5,6 +5,7 @@ import type { RunnerStatus } from '../services/runnerClient.ts';
 interface RunnerModalProps {
   open: boolean;
   runnerStatus: RunnerStatus;
+  compilesInBrowser: boolean;
   initialUrl: string;
   onClose: () => void;
   onConnectUrl: (url: string) => Promise<boolean>;
@@ -17,6 +18,7 @@ const CODESPACES_URL = 'https://codespaces.new/garyriver/tour-of-rattle?quicksta
 export function RunnerModal({
   open,
   runnerStatus,
+  compilesInBrowser,
   initialUrl,
   onClose,
   onConnectUrl,
@@ -78,7 +80,9 @@ export function RunnerModal({
             <strong>
               {runnerStatus.connected
                 ? `Connected: ${runnerStatus.baseUrl || 'same-origin'} (${runnerStatus.compiler || 'rattle'})`
-                : 'Currently in Static GitHub Pages Mode (pre-verified presets only)'}
+                : compilesInBrowser
+                  ? 'No runner connected. Your edits compile and run in this browser, but no proof is checked.'
+                  : 'Currently in Static GitHub Pages Mode (pre-verified presets only)'}
             </strong>
             <p>
               Anthropic&apos;s Rattle compiler targets <code>x86-64</code> Linux with AVX2. Connect a

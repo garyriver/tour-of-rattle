@@ -18,6 +18,13 @@ import {
   type RunExecutionResult,
   type RunnerStatus,
 } from './services/runnerClient.ts';
+import {
+  BrowserCompiler,
+  describeStage,
+  findBrowserCompiler,
+  type BrowserStage,
+} from './services/browserCompiler.ts';
+import { downloadBytes, type ToolchainManifest } from './browser-compiler/toolchain.ts';
 import { TopBar } from './components/TopBar.tsx';
 import { LessonList } from './components/LessonList.tsx';
 import { LessonPane } from './components/LessonPane.tsx';
@@ -49,6 +56,12 @@ export function App() {
   const [storedRunnerUrl, setStoredRunnerUrl] = useState<string>(() => loadStoredRunnerUrl());
   const [runnerModalOpen, setRunnerModalOpen] = useState<boolean>(false);
 
+  const [browserToolchain, setBrowserToolchain] = useState<ToolchainManifest | null>(null);
+  const [browserStage, setBrowserStage] = useState<BrowserStage | null>(null);
+  const browserCompilerRef = useRef<BrowserCompiler | null>(null);
+  // A result is shown only if its run is still the latest one.
+  const browserRunRef = useRef(0);
+
   const [visited, setVisited] = useState<Set<string>>(() => loadVisitedSlugs());
   const [themeMode, setThemeMode] = useState<ThemeMode>(() => loadThemeMode());
   const [resolvedDark, setResolvedDark] = useState<boolean>(
@@ -68,6 +81,22 @@ export function App() {
       setRunnerStatus(status);
     });
   }, [storedRunnerUrl]);
+
+  useEffect(() => {
+    void findBrowserCompiler().then((manifest) => {
+      browserCompilerRef.current = manifest && new BrowserCompiler(manifest);
+      setBrowserToolchain(manifest);
+    });
+    return () => browserCompilerRef.current?.cancel();
+  }, []);
+
+  const abandonBrowserRun = useCallback(() => {
+    if (!browserCompilerRef.current?.isRunning) return;
+    browserRunRef.current += 1;
+    browserCompilerRef.current.cancel();
+    setBrowserStage(null);
+    setIsRunning(false);
+  }, []);
 
   useEffect(() => {
     const base = import.meta.env.BASE_URL || '/';
@@ -115,6 +144,7 @@ export function App() {
   }, []);
 
   useEffect(() => {
+    abandonBrowserRun();
     if (route.kind === 'list') {
       setLesson(null);
       document.title = 'Contents — A Tour of Rattle';
@@ -140,7 +170,7 @@ export function App() {
       .catch((err: unknown) => {
         setLoadError(err instanceof Error ? err.message : String(err));
       });
-  }, [route, applyLessonState]);
+  }, [route, applyLessonState, abandonBrowserRun]);
 
   const handleCycleTheme = () => {
     const order: ThemeMode[] = ['dark', 'light', 'auto'];
@@ -167,6 +197,8 @@ export function App() {
   };
 
   const handleChangeFileContent = useCallback((path: string, content: string) => {
+    // The editor also reports a preset that the page has just put into it.
+    if (filesRef.current.find((f) => f.path === path)?.content === content) return;
     setFiles((prev) => prev.map((f) => (f.path === path ? { ...f, content } : f)));
     setActivePresetId(null);
   }, []);
@@ -176,6 +208,7 @@ export function App() {
       if (!lesson) return;
       const found = lesson.variants.find((v) => v.id === variantId);
       if (!found) return;
+      abandonBrowserRun();
       const nextFiles = found.files.map((f) => ({ ...f }));
       setFiles(nextFiles);
       if (!nextFiles.some((f) => f.path === activeFilePath)) {
@@ -184,7 +217,7 @@ export function App() {
       setActivePresetId(found.id);
       setExecution(runWorkspace(lesson, nextFiles));
     },
-    [lesson, activeFilePath],
+    [lesson, activeFilePath, abandonBrowserRun],
   );
 
   const handleReset = useCallback(() => {
@@ -240,7 +273,25 @@ export function App() {
       return;
     }
 
-    // Static fallback when no live runner is connected
+    // Without a runner, a custom edit compiles in the browser. That checks no proof.
+    const browserCompiler = browserCompilerRef.current;
+    if (browserCompiler && presetCheck.isCustomEdit) {
+      if (browserCompiler.isRunning) return;
+      const run = ++browserRunRef.current;
+      setIsRunning(true);
+      setBrowserStage({ kind: 'compiling' });
+      const result = await browserCompiler.run(currentLesson, currentFiles, (stage) => {
+        if (run === browserRunRef.current) setBrowserStage(stage);
+      });
+      if (run !== browserRunRef.current) return;
+      setBrowserStage(null);
+      setIsRunning(false);
+      setActivePresetId(null);
+      setExecution(result);
+      return;
+    }
+
+    // Static fallback when nothing can compile the edit
     setActivePresetId(presetCheck.matchedPresetId);
     setExecution(presetCheck);
   }, []);
@@ -319,6 +370,11 @@ export function App() {
               isDark={resolvedDark}
               isLiveConnected={runnerStatus.connected}
               isRunning={isRunning}
+              compilesInBrowser={
+                !runnerStatus.connected && browserToolchain !== null && activePresetId === null
+              }
+              browserDownloadBytes={browserToolchain ? downloadBytes(browserToolchain) : 0}
+              onStop={browserStage ? () => browserCompilerRef.current?.cancel() : null}
               jumpTarget={jumpTarget}
               onSelectFile={setActiveFilePath}
               onChangeFileContent={handleChangeFileContent}
@@ -329,6 +385,7 @@ export function App() {
             />
             <OutputDeck
               execution={execution}
+              progress={browserStage && describeStage(browserStage)}
               onJumpToLocation={handleJumpToLocation}
               onOpenRunnerModal={() => setRunnerModalOpen(true)}
             />
@@ -341,6 +398,7 @@ export function App() {
       <RunnerModal
         open={runnerModalOpen}
         runnerStatus={runnerStatus}
+        compilesInBrowser={browserToolchain !== null}
         initialUrl={storedRunnerUrl}
         onClose={() => setRunnerModalOpen(false)}
         onConnectUrl={handleConnectUrl}

@@ -1361,3 +1361,7 @@ button:disabled {
     grid-template-columns: 1fr;
   }
 }
+
+.live-connect-callout .raw-log-box {
+  margin-bottom: 12px;
+}

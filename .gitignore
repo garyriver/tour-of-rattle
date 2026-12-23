@@ -5,3 +5,8 @@ public/data/
 .DS_Store
 *.log
 .rattle-work/
+
+public/toolchain/
+emulator/target/
+test-results/
+playwright-report/

@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { EditorState } from '@codemirror/state';
 import { EditorView, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter } from '@codemirror/view';
 import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
-import { Play, RotateCcw, Zap } from 'lucide-react';
+import { Play, RotateCcw, Square, Zap } from 'lucide-react';
 import type { LessonFile, LessonVariant } from '../types/tour.ts';
 import { createEditorExtensions } from '../editor/syntax.ts';
 
@@ -30,6 +30,10 @@ interface WorkspaceEditorProps {
   isDark: boolean;
   isLiveConnected: boolean;
   isRunning: boolean;
+  /** The next run compiles in the browser, without proofs. */
+  compilesInBrowser: boolean;
+  browserDownloadBytes: number;
+  onStop: (() => void) | null;
   jumpTarget: { file: string; line: number; seq: number } | null;
   onSelectFile: (path: string) => void;
   onChangeFileContent: (path: string, content: string) => void;
@@ -48,6 +52,9 @@ export function WorkspaceEditor({
   isDark,
   isLiveConnected,
   isRunning,
+  compilesInBrowser,
+  browserDownloadBytes,
+  onStop,
   jumpTarget,
   onSelectFile,
   onChangeFileContent,
@@ -215,16 +222,29 @@ export function WorkspaceEditor({
             </button>
           )}
 
-          <button
-            type="button"
-            className="prove-run-btn"
-            onClick={onProveAndRun}
-            disabled={isRunning}
-            title="Verify contracts with AnTT and run binary (Ctrl+Enter)"
-          >
-            <Play size={14} fill="currentColor" />
-            <span>{isRunning ? 'Proving…' : 'Prove & Run'}</span>
-          </button>
+          {onStop ? (
+            <button type="button" className="prove-run-btn" onClick={onStop}>
+              <Square size={13} fill="currentColor" />
+              <span>Stop</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="prove-run-btn"
+              onClick={onProveAndRun}
+              disabled={isRunning}
+              title={
+                compilesInBrowser
+                  ? `Compile and run in this browser, without proofs (Ctrl+Enter). The first run downloads ${Math.round(browserDownloadBytes / 1e6)} MB.`
+                  : 'Verify contracts with AnTT and run binary (Ctrl+Enter)'
+              }
+            >
+              <Play size={14} fill="currentColor" />
+              <span>
+                {isRunning ? 'Proving…' : compilesInBrowser ? 'Compile & Run' : 'Prove & Run'}
+              </span>
+            </button>
+          )}
         </div>
       </div>
 

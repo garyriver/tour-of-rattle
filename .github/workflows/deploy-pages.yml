@@ -42,10 +42,23 @@ jobs:
       - name: Capture live x86-64 Rattle verdicts & O3 disassembly
         run: bash scripts/verify-crates.sh --capture-snapshots
 
+      - name: Pack the browser compiler
+        run: pnpm build:toolchain
+
+      - name: Test the emulator and compare every lesson with native Rattle
+        run: |
+          (cd emulator && cargo test --locked)
+          pnpm check:browser
+
       - name: Test & build production site
         run: |
           pnpm test
           pnpm build
+
+      - name: Test the browser compiler in Chromium, Firefox and WebKit
+        run: |
+          pnpm exec playwright install --with-deps
+          pnpm test:e2e
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5

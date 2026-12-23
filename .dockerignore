@@ -3,3 +3,7 @@ dist
 .git
 coverage
 .rattle-work
+public/toolchain
+emulator
+test-results
+playwright-report

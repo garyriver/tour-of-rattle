@@ -20,6 +20,7 @@ mod web {
         fn js_now() -> f64;
         fn js_wall() -> f64;
         fn js_random(ptr: *mut u8, len: usize);
+        fn js_read_file(id: u32, offset: f64, ptr: *mut u8, len: usize);
         fn js_jit(ptr: *const u8, len: usize) -> u32;
     }
 
@@ -89,6 +90,9 @@ mod web {
         fn random(&mut self, buf: &mut [u8]) {
             unsafe { js_random(buf.as_mut_ptr(), buf.len()) };
         }
+        fn read_file(&mut self, id: u32, offset: u64, into: &mut [u8]) {
+            unsafe { js_read_file(id, offset as f64, into.as_mut_ptr(), into.len()) };
+        }
     }
 
     struct State {
@@ -154,6 +158,28 @@ mod web {
                 1
             }
         }
+    }
+
+    /// Makes a file that JavaScript holds readable at `path`. Call it between boot and run.
+    #[no_mangle]
+    pub unsafe extern "C" fn eib_mount(path: *const u8, len: usize, id: u32, size: f64) {
+        let path = String::from_utf8_lossy(core::slice::from_raw_parts(path, len));
+        if let Some(e) = st().emu.as_mut() {
+            e.files.mount(&path, id, size as u64);
+        }
+    }
+
+    /// The length of a file that the guest wrote, or -1. `eib_written_ptr` gives its bytes.
+    #[no_mangle]
+    pub unsafe extern "C" fn eib_written_len(path: *const u8, len: usize) -> f64 {
+        let path = String::from_utf8_lossy(core::slice::from_raw_parts(path, len));
+        st().emu.as_ref().and_then(|e| e.files.written(&path)).map_or(-1.0, |bytes| bytes.len() as f64)
+    }
+
+    #[no_mangle]
+    pub unsafe extern "C" fn eib_written_ptr(path: *const u8, len: usize) -> *const u8 {
+        let path = String::from_utf8_lossy(core::slice::from_raw_parts(path, len));
+        st().emu.as_ref().and_then(|e| e.files.written(&path)).map_or(core::ptr::null(), |bytes| bytes.as_ptr())
     }
 
     #[no_mangle]
